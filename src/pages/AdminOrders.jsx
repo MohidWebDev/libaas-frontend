@@ -184,6 +184,7 @@ function AdminOrders() {
             <Link to="/admin/orders" aria-current="page" className="flex items-center gap-3 rounded-sm border-l-2 border-accent bg-sage-green px-3 py-2.5 font-body text-body-md text-light-primary"><span className="material-symbols-outlined text-title-lg" aria-hidden="true">receipt_long</span>Orders</Link>
             <Link to="/admin/products" className="flex items-center gap-3 rounded-sm px-3 py-2.5 font-body text-body-md text-light-on-surface-variant transition-colors hover:bg-light-surface hover:text-light-primary"><span className="material-symbols-outlined text-title-lg" aria-hidden="true">checkroom</span>Silhouettes</Link>
             <Link to="/admin#stock-watch" className="flex items-center gap-3 rounded-sm px-3 py-2.5 font-body text-body-md text-light-on-surface-variant transition-colors hover:bg-light-surface hover:text-light-primary"><span className="material-symbols-outlined text-title-lg" aria-hidden="true">inventory_2</span>Atelier Stock</Link>
+            <Link to="/admin/users" className="flex items-center gap-3 rounded-sm px-3 py-2.5 font-body text-body-md text-light-on-surface-variant transition-colors hover:bg-light-surface hover:text-light-primary"><span className="material-symbols-outlined text-title-lg" aria-hidden="true">group</span>Clients</Link>
           </nav>
         </div>
         <div className="border-t border-light-outline-variant p-4"><Link to="/" className="flex items-center gap-2.5 rounded-sm px-3 py-2.5 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant transition-colors hover:text-light-primary"><span className="material-symbols-outlined text-body-lg" aria-hidden="true">open_in_new</span>View Storefront</Link></div>
@@ -205,6 +206,7 @@ function AdminOrders() {
           <Link to="/admin" className="shrink-0 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">Overview</Link>
           <Link to="/admin/orders" aria-current="page" className="shrink-0 font-label text-label-sm uppercase tracking-widest text-light-primary">Orders</Link>
           <Link to="/admin/products" className="shrink-0 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">Silhouettes</Link>
+          <Link to="/admin/users" className="shrink-0 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">Clients</Link>
           <Link to="/collections" className="shrink-0 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">View Catalog</Link>
         </nav>
 

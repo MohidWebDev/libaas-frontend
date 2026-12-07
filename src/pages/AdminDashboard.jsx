@@ -9,7 +9,7 @@ const navigation = [
   { label: 'Silhouettes', href: '/admin/products', icon: 'checkroom' },
   { label: 'Sales Breakdown', href: '#sales-breakdown', icon: 'palette' },
   { label: 'Atelier Stock', href: '#stock-watch', icon: 'inventory_2' },
-  { label: 'Clients', href: '#clients', icon: 'group' },
+  { label: 'Clients', href: '/admin/users', icon: 'group' },
 ];
 
 const metricStyles = [

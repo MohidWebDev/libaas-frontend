@@ -17,6 +17,7 @@ import AdminDashboard from './pages/AdminDashboard';
 import AdminProducts from './pages/AdminProducts';
 import AdminProductForm from './pages/AdminProductForm';
 import AdminOrders from './pages/AdminOrders';
+import AdminUsers from './pages/AdminUsers';
 
 function App() {
   return (
@@ -38,6 +39,7 @@ function App() {
         <Route element={<AdminRoute />}>
           <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/admin/orders" element={<AdminOrders />} />
+          <Route path="/admin/users" element={<AdminUsers />} />
           <Route path="/admin/products" element={<AdminProducts />} />
           <Route path="/admin/products/new" element={<AdminProductForm key="new-product" />} />
           <Route path="/admin/products/:productId/edit" element={<AdminProductForm key="edit-product" />} />

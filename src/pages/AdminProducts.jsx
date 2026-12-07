@@ -139,6 +139,10 @@ function AdminProducts() {
               <span className="material-symbols-outlined text-title-lg" aria-hidden="true">checkroom</span>
               <span>Silhouettes</span>
             </Link>
+            <Link to="/admin/users" className="flex items-center gap-3 rounded-sm px-3 py-2.5 font-body text-body-md text-light-on-surface-variant transition-colors hover:bg-light-surface hover:text-light-primary">
+              <span className="material-symbols-outlined text-title-lg" aria-hidden="true">group</span>
+              <span>Clients</span>
+            </Link>
             <Link to="/admin#stock-watch" className="flex items-center gap-3 rounded-sm px-3 py-2.5 font-body text-body-md text-light-on-surface-variant transition-colors hover:bg-light-surface hover:text-light-primary">
               <span className="material-symbols-outlined text-title-lg" aria-hidden="true">inventory_2</span>
               <span>Atelier Stock</span>
@@ -175,6 +179,7 @@ function AdminProducts() {
           <Link to="/admin" className="shrink-0 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">Overview</Link>
           <Link to="/admin/orders" className="shrink-0 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">Orders</Link>
           <Link to="/admin/products" aria-current="page" className="shrink-0 font-label text-label-sm uppercase tracking-widest text-light-primary">Silhouettes</Link>
+          <Link to="/admin/users" className="shrink-0 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">Clients</Link>
           <Link to="/collections" className="shrink-0 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">View Catalog</Link>
         </nav>
 
