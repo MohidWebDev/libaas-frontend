@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import api from '../services/api';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
+import { clearAuth, getAuthToken } from '../services/auth';
 
 const fallbackDetail = {
   id: 'product-2',
@@ -34,11 +35,14 @@ const relatedProducts = [
 
 function ProductDetail() {
   const { productId } = useParams();
+  const navigate = useNavigate();
   const [product, setProduct] = useState(fallbackDetail);
   const [mainImage, setMainImage] = useState(fallbackDetail.image);
   const [selectedColor, setSelectedColor] = useState('Powder Blue');
   const [selectedSize, setSelectedSize] = useState('S');
   const [bagLabel, setBagLabel] = useState('Add to Bag');
+  const [bagStatus, setBagStatus] = useState('');
+  const [addingToBag, setAddingToBag] = useState(false);
 
   useEffect(() => {
     api.get(`/products/${productId}`)
@@ -51,9 +55,29 @@ function ProductDetail() {
       .catch(() => {});
   }, [productId]);
 
-  function addToBag() {
-    setBagLabel('Added to Bag');
-    window.setTimeout(() => setBagLabel('Add to Bag'), 1800);
+  async function addToBag() {
+    if (!getAuthToken()) {
+      navigate('/login', { state: { from: { pathname: `/collections/${productId}` } } });
+      return;
+    }
+
+    setAddingToBag(true);
+    setBagStatus('');
+    try {
+      await api.post('/cart/items', { productId, color: selectedColor, size: selectedSize });
+      setBagLabel('Added to Bag');
+      setBagStatus('This silhouette has been added to your bag.');
+      window.setTimeout(() => setBagLabel('Add to Bag'), 1800);
+    } catch (error) {
+      if (error.response?.status === 401) {
+        clearAuth();
+        navigate('/login', { state: { from: { pathname: `/collections/${productId}` } } });
+      } else {
+        setBagStatus(error.response?.data?.message || 'Unable to add this silhouette to your bag.');
+      }
+    } finally {
+      setAddingToBag(false);
+    }
   }
 
   const gallery = product.gallery?.length ? product.gallery : [product.image];
@@ -131,7 +155,8 @@ function ProductDetail() {
               </div>
 
               <div className="flex flex-col gap-3 pt-2">
-                <button type="button" onClick={addToBag} className="inline-flex w-full items-center justify-center rounded-sm bg-light-primary px-8 py-4 font-label text-label-lg uppercase tracking-widest text-light-on-primary transition-colors duration-state-change ease-state-change hover:bg-light-primary-container">{bagLabel}</button>
+                <button type="button" onClick={addToBag} disabled={addingToBag} className="inline-flex w-full items-center justify-center rounded-sm bg-light-primary px-8 py-4 font-label text-label-lg uppercase tracking-widest text-light-on-primary transition-colors duration-state-change ease-state-change hover:bg-light-primary-container disabled:cursor-not-allowed disabled:opacity-60">{addingToBag ? 'Adding...' : bagLabel}</button>
+                {bagStatus && <p role="status" className="font-body text-body-md text-light-primary">{bagStatus}</p>}
                 <button type="button" className="inline-flex w-full items-center justify-center rounded-sm border border-light-primary bg-transparent px-8 py-3.5 font-label text-label-lg uppercase tracking-widest text-light-primary transition-colors duration-state-change ease-state-change hover:bg-sage-green">Book Atelier Fitting</button>
               </div>
 
