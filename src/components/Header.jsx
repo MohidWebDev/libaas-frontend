@@ -27,9 +27,9 @@ function Header() {
           <button type="button" aria-label="Search collections" className="inline-flex h-10 w-10 items-center justify-center rounded-full text-light-on-surface transition-colors duration-state-change hover:bg-light-surface-container-low">
             <span className="material-symbols-outlined text-title-lg" aria-hidden="true">search</span>
           </button>
-          <button type="button" aria-label="Account" className="hidden h-10 w-10 items-center justify-center rounded-full text-light-on-surface transition-colors duration-state-change hover:bg-light-surface-container-low sm:inline-flex">
+          <Link to="/login" aria-label="Account" className="hidden h-10 w-10 items-center justify-center rounded-full text-light-on-surface transition-colors duration-state-change hover:bg-light-surface-container-low sm:inline-flex">
             <span className="material-symbols-outlined text-title-lg" aria-hidden="true">person</span>
-          </button>
+          </Link>
           <button type="button" aria-label="Shopping bag" className="inline-flex h-10 w-10 items-center justify-center rounded-full text-light-on-surface transition-colors duration-state-change hover:bg-light-surface-container-low">
             <span className="material-symbols-outlined text-title-lg" aria-hidden="true">shopping_bag</span>
           </button>
