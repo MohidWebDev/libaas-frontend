@@ -203,7 +203,7 @@ function MyOrders() {
                             ? 'Gulberg III Atelier · Lahore · Estimated collection in 7 to 10 working days'
                             : `${order.address.city} · Estimated dispatch in 7 to 10 working days`}
                       </span>
-                      <Link to={`/orders/${encodeURIComponent(order.reference)}/success`} className="inline-flex shrink-0 items-center justify-center rounded-sm bg-light-primary px-6 py-2.5 font-label text-label-sm uppercase tracking-widest text-light-on-primary transition-colors hover:bg-light-primary-container">View Order Details</Link>
+                      <Link to={`/orders/${encodeURIComponent(order.reference)}`} className="inline-flex shrink-0 items-center justify-center rounded-sm bg-light-primary px-6 py-2.5 font-label text-label-sm uppercase tracking-widest text-light-on-primary transition-colors hover:bg-light-primary-container">View Order Details</Link>
                     </div>
                     <p className="font-body text-body-md text-light-on-surface-variant">
                       Payment: {order.paymentMethod === 'cod'

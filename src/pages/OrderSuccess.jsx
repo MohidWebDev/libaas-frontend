@@ -209,6 +209,7 @@ function OrderSuccess() {
                   </div>
 
                   <div className="flex flex-col gap-3">
+                    <Link to={`/orders/${encodeURIComponent(order.reference)}`} className="inline-flex w-full items-center justify-center rounded-sm border border-light-primary bg-transparent px-8 py-3.5 font-label text-label-lg uppercase tracking-widest text-light-primary transition-colors hover:bg-sage-green">View Order Details</Link>
                     <Link to="/collections" className="inline-flex w-full items-center justify-center rounded-sm bg-light-primary px-8 py-4 font-label text-label-lg uppercase tracking-widest text-light-on-primary transition-colors hover:bg-light-primary-container">Continue Exploring</Link>
                     <Link to="/" className="inline-flex w-full items-center justify-center rounded-sm border border-light-primary bg-transparent px-8 py-3.5 font-label text-label-lg uppercase tracking-widest text-light-primary transition-colors hover:bg-sage-green">Return to Home</Link>
                   </div>
