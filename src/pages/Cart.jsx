@@ -144,7 +144,7 @@ function Cart() {
                   <div className="divide-y divide-light-outline-variant rounded-sm border border-light-outline-variant bg-ivory px-6 sm:px-8">
                     {cart.items.map((item) => (
                       <article key={item.id} className="flex flex-col gap-6 py-7 sm:flex-row">
-                        <Link to={`/collections/${item.productId}`} className="aspect-[3/4] w-28 shrink-0 overflow-hidden rounded-sm bg-sand-beige sm:w-32">
+                        <Link to={`/collections/${item.productId}`} className="aspect-3/4 w-28 shrink-0 overflow-hidden rounded-sm bg-sand-beige sm:w-32">
                           <img src={item.image} alt={item.alt || item.name} className="h-full w-full object-cover" />
                         </Link>
                         <div className="flex flex-1 flex-col justify-between gap-4">

@@ -219,7 +219,7 @@ function AdminDashboard() {
                 {metrics.map((metric, index) => (
                   <article key={metric.label} className={`flex min-h-40 flex-col justify-between gap-4 rounded-sm p-6 ${metricStyles[index].background}`}>
                     <span className={`font-label text-label-sm uppercase tracking-widest ${metricStyles[index].text}`}>{metric.label}</span>
-                    <span className={`break-words font-headline text-headline-md tabular-nums ${metricStyles[index].value}`}>{metric.value}</span>
+                    <span className={`wrap-break-word font-headline text-headline-md tabular-nums ${metricStyles[index].value}`}>{metric.value}</span>
                     <span className={`font-body text-body-sm ${metricStyles[index].detail}`}>{metric.detail}</span>
                   </article>
                 ))}
@@ -235,7 +235,7 @@ function AdminDashboard() {
                     <Link to="/admin/orders" className="border-b border-accent pb-0.5 font-label text-label-sm uppercase tracking-widest text-light-primary">Manage Orders</Link>
                   </div>
                   <div className="overflow-x-auto">
-                    <table className="w-full min-w-[700px] border-collapse text-left">
+                    <table className="w-full min-w-175 border-collapse text-left">
                       <thead>
                         <tr className="border-b border-light-outline-variant bg-light-surface-container-low font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">
                           <th className="px-5 py-3.5 font-medium sm:px-6">Order</th>

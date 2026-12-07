@@ -126,7 +126,7 @@ function OrderSuccess() {
                   <div className="flex flex-col divide-y divide-light-outline-variant">
                     {order.items.map((item) => (
                       <div key={item.id} className="flex items-center gap-4 py-4">
-                        <div className="aspect-[3/4] w-16 shrink-0 overflow-hidden rounded-sm bg-sand-beige">
+                        <div className="aspect-3/4 w-16 shrink-0 overflow-hidden rounded-sm bg-sand-beige">
                           <img src={item.image} alt={item.alt || item.name} className="h-full w-full object-cover" />
                         </div>
                         <div className="flex min-w-0 flex-1 flex-col gap-0.5">

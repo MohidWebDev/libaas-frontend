@@ -188,7 +188,7 @@ function MyOrders() {
                     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                       {order.items.slice(0, 3).map((item) => (
                         <div key={item.id} className="flex items-center gap-4">
-                          <Link to={`/collections/${item.productId}`} className="aspect-[3/4] w-16 shrink-0 overflow-hidden rounded-sm bg-sand-beige">
+                          <Link to={`/collections/${item.productId}`} className="aspect-3/4 w-16 shrink-0 overflow-hidden rounded-sm bg-sand-beige">
                             <img src={item.image} alt={item.alt || item.name} className="h-full w-full object-cover" />
                           </Link>
                           <div className="flex min-w-0 flex-col gap-0.5">

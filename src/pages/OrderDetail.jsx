@@ -191,7 +191,7 @@ function OrderDetail() {
                     <div className="flex flex-col divide-y divide-light-outline-variant">
                       {order.items.map((item) => (
                         <article key={item.id} className="flex flex-col gap-5 py-5 sm:flex-row sm:items-center">
-                          <Link to={`/collections/${item.productId}`} className="aspect-[3/4] w-20 shrink-0 overflow-hidden rounded-sm bg-sand-beige">
+                          <Link to={`/collections/${item.productId}`} className="aspect-3/4 w-20 shrink-0 overflow-hidden rounded-sm bg-sand-beige">
                             <img src={item.image} alt={item.alt || item.name} className="h-full w-full object-cover" />
                           </Link>
                           <div className="flex flex-1 flex-col gap-1">

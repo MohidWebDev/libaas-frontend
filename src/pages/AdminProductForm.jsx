@@ -340,7 +340,7 @@ function AdminProductForm() {
                 </fieldset>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <label className="flex flex-col gap-2"><span className={labelClass}>Atelier Stock Quantity</span><input type="number" min="0" step="1" name="stock" value={form.stock} onChange={updateField} placeholder="Blank = made to order" className={`${inputClass} font-mono tabular-nums`} /></label>
-                  <div className="flex flex-col gap-2"><span className={labelClass}>Availability Status</span><p className={`${inputClass} min-h-[48px] bg-light-surface-container-low`}>{status}</p></div>
+                  <div className="flex flex-col gap-2"><span className={labelClass}>Availability Status</span><p className={`${inputClass} min-h-12 bg-light-surface-container-low`}>{status}</p></div>
                 </div>
               </section>
 
@@ -357,7 +357,7 @@ function AdminProductForm() {
                     const source = image.previewUrl || image.url;
                     return (
                       <article key={`${image.previewUrl || image.url}-${index}`} className="flex flex-col gap-2">
-                        <div className="aspect-[3/4] overflow-hidden rounded-sm border border-light-outline-variant bg-powder-blue">{source && <img src={source} alt={form.alt || form.name || 'Product image'} className="h-full w-full object-cover" />}</div>
+                        <div className="aspect-3/4 overflow-hidden rounded-sm border border-light-outline-variant bg-powder-blue">{source && <img src={source} alt={form.alt || form.name || 'Product image'} className="h-full w-full object-cover" />}</div>
                         <div className="flex items-center justify-between gap-2 font-body text-body-sm">
                           <span className="text-light-on-surface-variant">{index === 0 ? 'Primary image' : `Image ${index + 1}`}</span>
                           <button type="button" onClick={() => removeImage(index)} className="font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant hover:text-light-error">Remove</button>
@@ -374,8 +374,8 @@ function AdminProductForm() {
               <section className="flex flex-col gap-5 rounded-sm bg-soft-lavender p-6">
                 <div className="flex items-center justify-between"><span className="font-label text-label-sm uppercase tracking-widest">Storefront Preview</span><span className="material-symbols-outlined text-accent" aria-hidden="true">auto_awesome</span></div>
                 <article className="overflow-hidden rounded-sm border border-light-outline-variant bg-ivory">
-                  <div className="aspect-[3/4] overflow-hidden bg-powder-blue">{previewImage && <img src={previewImage} alt={form.alt || form.name || 'Storefront preview'} className="h-full w-full object-cover" />}</div>
-                  <div className="flex flex-col gap-1.5 p-5"><h3 className="font-headline text-title-lg text-light-on-surface">{form.name || 'Silhouette Name'}</h3><p className="break-words font-body text-body-md text-light-on-surface-variant">{form.colorway || 'Fabric & colorway details'}</p><span className="pt-1 font-body text-body-md tabular-nums text-light-primary">PKR {Number(form.price || 0).toLocaleString('en-PK')}</span></div>
+                  <div className="aspect-3/4 overflow-hidden bg-powder-blue">{previewImage && <img src={previewImage} alt={form.alt || form.name || 'Storefront preview'} className="h-full w-full object-cover" />}</div>
+                  <div className="flex flex-col gap-1.5 p-5"><h3 className="font-headline text-title-lg text-light-on-surface">{form.name || 'Silhouette Name'}</h3><p className="wrap-break-word font-body text-body-md text-light-on-surface-variant">{form.colorway || 'Fabric & colorway details'}</p><span className="pt-1 font-body text-body-md tabular-nums text-light-primary">PKR {Number(form.price || 0).toLocaleString('en-PK')}</span></div>
                 </article>
               </section>
               <section className="flex flex-col gap-3 rounded-sm border border-light-outline-variant bg-ivory p-6">

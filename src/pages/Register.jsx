@@ -68,7 +68,7 @@ function Register() {
             <div className="flex justify-center lg:col-span-6">
               <div className="w-full max-w-md rounded-sm bg-blush-pink p-6 sm:p-8">
                 <div className="rounded-t-full border border-accent bg-ivory p-3">
-                  <div className="aspect-[3/4] w-full overflow-hidden rounded-t-full bg-sage-green">
+                  <div className="aspect-3/4 w-full overflow-hidden rounded-t-full bg-sage-green">
                     <img src="https://lh3.googleusercontent.com/aida/ALJJyrAbu_aStGV4wGwNLf087uqw1-5RVfaLYWVKQlBXWyZ9zgsIh1Zc0XtFflQwgZOoiKq43Wziz9C-7NeNtcK_rY5Wp7khxmcd2uKduUGJXGlEunKvJMrgFG_5IOlY0iqHp1Los1Yu1Jd_4XzPLhe3LdNXknQdLEDe_OZD_iXaV7vNN8R81URXyIUYD4e5KsXExJOFRMZkjukZCkyF3AQLO2dil1VGYIb2Tv7YeIsHRC6YIIqJRO1kw2OaWyJ4LSi22899qtaN" alt="Woman in sage green and blush pink chikankari" className="h-full w-full object-cover" />
                   </div>
                 </div>

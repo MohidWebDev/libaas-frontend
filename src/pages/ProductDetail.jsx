@@ -134,12 +134,12 @@ function ProductDetail() {
         <section className="mx-auto max-w-7xl px-6 py-6 lg:px-page-margin lg:py-10">
           <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-16">
             <div className="flex flex-col gap-4 lg:col-span-7">
-              <div className="aspect-[3/4] w-full overflow-hidden rounded-sm border border-light-outline-variant bg-powder-blue">
+              <div className="aspect-3/4 w-full overflow-hidden rounded-sm border border-light-outline-variant bg-powder-blue">
                 <img src={mainImage} alt={product.name} className="h-full w-full object-cover" />
               </div>
               <div className="grid grid-cols-4 gap-4">
                 {gallery.map((image, index) => (
-                  <button key={image} type="button" onClick={() => setMainImage(image)} className={`aspect-[3/4] overflow-hidden rounded-sm border bg-powder-blue transition-colors ${mainImage === image ? 'border-accent' : 'border-light-outline-variant hover:border-accent'}`} aria-label={`View image ${index + 1}`}>
+                  <button key={image} type="button" onClick={() => setMainImage(image)} className={`aspect-3/4 overflow-hidden rounded-sm border bg-powder-blue transition-colors ${mainImage === image ? 'border-accent' : 'border-light-outline-variant hover:border-accent'}`} aria-label={`View image ${index + 1}`}>
                     <img src={image} alt="" className="h-full w-full object-cover" />
                   </button>
                 ))}
@@ -232,7 +232,7 @@ function ProductDetail() {
           <div className="grid grid-cols-1 items-stretch gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {relatedProducts.map((item) => (
               <Link key={item.id} to={`/collections/${item.id}`} className={`group flex h-full flex-col overflow-hidden rounded-sm border border-light-outline-variant bg-ivory transition-colors duration-state-change ${item.hover}`}>
-                <div className="aspect-[3/4] overflow-hidden bg-sand-beige"><img src={item.image} alt={item.name} className="h-full w-full object-cover transition-transform duration-image-glide ease-image-glide group-hover:scale-105" /></div>
+                <div className="aspect-3/4 overflow-hidden bg-sand-beige"><img src={item.image} alt={item.name} className="h-full w-full object-cover transition-transform duration-image-glide ease-image-glide group-hover:scale-105" /></div>
                 <div className="flex flex-1 flex-col justify-between gap-2 p-5">
                   <header className="flex flex-col gap-1"><h3 className="font-headline text-title-lg text-light-on-surface">{item.name}</h3><p className="font-body text-body-md text-light-on-surface-variant">{item.material}</p></header>
                   <span className="pt-1 font-body text-body-md tabular-nums text-light-primary">PKR {item.price.toLocaleString('en-PK')}</span>

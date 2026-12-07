@@ -241,7 +241,7 @@ function AdminProducts() {
 
           <section id="catalog-table" className="overflow-hidden rounded-sm border border-light-outline-variant bg-ivory">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[900px] border-collapse text-left">
+              <table className="w-full min-w-225 border-collapse text-left">
                 <thead>
                   <tr className="border-b border-light-outline-variant bg-light-surface-container-low font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">
                     <th className="px-5 py-3.5 font-medium sm:px-6">Silhouette</th>

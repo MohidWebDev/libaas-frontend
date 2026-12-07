@@ -60,7 +60,7 @@ function Login() {
             <div className="flex justify-center lg:col-span-6">
               <div className="w-full max-w-md rounded-sm bg-soft-lavender p-6 sm:p-8">
                 <div className="rounded-t-full border border-accent bg-ivory p-3">
-                  <div className="aspect-[3/4] w-full overflow-hidden rounded-t-full bg-ivory">
+                  <div className="aspect-3/4 w-full overflow-hidden rounded-t-full bg-ivory">
                     <img src="https://lh3.googleusercontent.com/aida/ALJJyrDJnH65RpMi8O7DffDThS_RcgvcFSGvDud3Y7_hbFUyhw2kWvM6AKGNewt3usSYLNTtuCGt7IhO8aU7yFa5bT_REnYBljeXcOuKyB2ISCs5bcLQIdNtHkhnPf5IpqJjHDFWg1PMtDuLbpK24dtdoYmC1T3wLzk-LmmlyJkvClE7NiuAShAMktLnWqsqa36z7--6T1K7aNQ5VuOIMZHBtj3C5temaqmpn_qvEYK5UNoZ6LTDdi-ey_L12Apqd0H0wt2a" alt="Woman in a soft lavender and ivory embroidered silk kurta" className="h-full w-full object-cover" />
                   </div>
                 </div>
