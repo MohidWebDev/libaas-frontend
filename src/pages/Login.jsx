@@ -122,7 +122,7 @@ function Login() {
 
                 <p className="text-center font-body text-body-md text-light-on-surface-variant">
                   New to Libaas?
-                  <a href="#register" className="ml-1 border-b border-accent pb-0.5 font-medium text-light-primary transition-opacity hover:opacity-80">Create an account</a>
+                  <Link to="/register" className="ml-1 border-b border-accent pb-0.5 font-medium text-light-primary transition-opacity hover:opacity-80">Create an account</Link>
                 </p>
               </div>
             </div>
