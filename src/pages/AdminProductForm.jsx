@@ -263,6 +263,7 @@ function AdminProductForm() {
           <nav aria-label="Admin navigation" className="flex flex-col gap-1 p-4">
             <span className="px-3 py-2 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">Atelier Admin</span>
             <Link to="/admin" className="flex items-center gap-3 rounded-sm px-3 py-2.5 font-body text-body-md text-light-on-surface-variant hover:bg-light-surface hover:text-light-primary"><span className="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>Overview</Link>
+            <Link to="/admin/orders" className="flex items-center gap-3 rounded-sm px-3 py-2.5 font-body text-body-md text-light-on-surface-variant hover:bg-light-surface hover:text-light-primary"><span className="material-symbols-outlined text-title-lg" aria-hidden="true">receipt_long</span>Orders</Link>
             <Link to="/admin/products" aria-current="page" className="flex items-center gap-3 rounded-sm border-l-2 border-accent bg-sage-green px-3 py-2.5 font-body text-body-md text-light-primary"><span className="material-symbols-outlined text-title-lg" aria-hidden="true">checkroom</span>Silhouettes</Link>
             <Link to="/admin#stock-watch" className="flex items-center gap-3 rounded-sm px-3 py-2.5 font-body text-body-md text-light-on-surface-variant hover:bg-light-surface hover:text-light-primary"><span className="material-symbols-outlined text-title-lg" aria-hidden="true">inventory_2</span>Atelier Stock</Link>
           </nav>
@@ -280,6 +281,7 @@ function AdminProductForm() {
         </header>
         <nav aria-label="Admin sections" className="flex gap-5 overflow-x-auto border-b border-light-outline-variant bg-light-surface-container-low px-5 py-3 lg:hidden">
           <Link to="/admin" className="shrink-0 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">Overview</Link>
+          <Link to="/admin/orders" className="shrink-0 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">Orders</Link>
           <Link to="/admin/products" aria-current="page" className="shrink-0 font-label text-label-sm uppercase tracking-widest text-light-primary">Silhouettes</Link>
           <Link to="/collections" className="shrink-0 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">View Catalog</Link>
         </nav>

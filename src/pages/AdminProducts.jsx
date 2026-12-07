@@ -131,6 +131,10 @@ function AdminProducts() {
               <span className="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>
               <span>Overview</span>
             </Link>
+            <Link to="/admin/orders" className="flex items-center gap-3 rounded-sm px-3 py-2.5 font-body text-body-md text-light-on-surface-variant transition-colors hover:bg-light-surface hover:text-light-primary">
+              <span className="material-symbols-outlined text-title-lg" aria-hidden="true">receipt_long</span>
+              <span>Orders</span>
+            </Link>
             <Link to="/admin/products" aria-current="page" className="flex items-center gap-3 rounded-sm border-l-2 border-accent bg-sage-green px-3 py-2.5 font-body text-body-md text-light-primary">
               <span className="material-symbols-outlined text-title-lg" aria-hidden="true">checkroom</span>
               <span>Silhouettes</span>
@@ -169,6 +173,7 @@ function AdminProducts() {
 
         <nav aria-label="Admin sections" className="flex gap-5 overflow-x-auto border-b border-light-outline-variant bg-light-surface-container-low px-5 py-3 lg:hidden">
           <Link to="/admin" className="shrink-0 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">Overview</Link>
+          <Link to="/admin/orders" className="shrink-0 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">Orders</Link>
           <Link to="/admin/products" aria-current="page" className="shrink-0 font-label text-label-sm uppercase tracking-widest text-light-primary">Silhouettes</Link>
           <Link to="/collections" className="shrink-0 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">View Catalog</Link>
         </nav>

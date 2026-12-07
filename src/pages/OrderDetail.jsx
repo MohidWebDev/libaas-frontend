@@ -80,6 +80,27 @@ function OrderDetail() {
 
   const paymentPending = order?.paymentStatus === 'awaiting_transfer';
   const delivered = order?.status === 'delivered';
+  const cancelled = order?.status === 'cancelled';
+  const stageRank = {
+    placed: 0,
+    in_atelier: 1,
+    quality_check: 2,
+    dispatched: 3,
+    delivered: 4,
+  }[order?.status] || 0;
+  const statusHeading = cancelled
+    ? 'Order Cancelled'
+    : paymentPending
+      ? 'Payment Pending'
+      : delivered
+        ? 'Delivered'
+        : order?.status === 'dispatched'
+          ? 'Dispatched'
+          : order?.status === 'quality_check'
+            ? 'Quality Check'
+            : order?.status === 'in_atelier'
+              ? 'In Atelier Tailoring'
+              : 'Order Received';
   const dispatchStart = order && !paymentPending ? addBusinessDays(order.createdAt, 7) : null;
   const dispatchEnd = order && !paymentPending ? addBusinessDays(order.createdAt, 10) : null;
   const itemCount = order?.items.reduce((count, item) => count + item.quantity, 0) || 0;
@@ -112,44 +133,52 @@ function OrderDetail() {
                     </span>
                   </div>
                   <h1 className="font-headline text-headline-lg-mobile text-light-on-surface lg:text-headline-lg">
-                    {paymentPending ? 'Payment Pending' : delivered ? 'Delivered' : 'Order Received'}
+                    {statusHeading}
                   </h1>
                 </div>
                 <Link to="/#atelier" className="inline-flex items-center justify-center self-start rounded-sm border border-light-primary bg-transparent px-6 py-3 font-label text-label-sm uppercase tracking-widest text-light-primary transition-colors hover:bg-sage-green md:self-auto">Contact Atelier</Link>
               </div>
             </section>
 
-            <section aria-label="Order progress" className="mx-auto max-w-6xl px-6 pb-10 lg:px-page-margin">
-              <div className="grid grid-cols-1 gap-6 rounded-sm border border-light-outline-variant bg-sage-green p-6 sm:grid-cols-2 sm:p-8 lg:grid-cols-4">
-                <ProgressStep
-                  label={paymentPending ? 'Order Received' : 'Order Confirmed'}
-                  detail={paymentPending ? 'Awaiting bank transfer' : formatDate(new Date(order.createdAt))}
-                  complete
-                  active={paymentPending}
-                />
-                <ProgressStep
-                  label="In Atelier Tailoring"
-                  detail={paymentPending ? 'Begins after payment is arranged' : 'Estimated 7 to 10 working days'}
-                  active={!paymentPending && !delivered}
-                  complete={delivered}
-                />
-                <ProgressStep
-                  label="Quality & Pressing"
-                  detail={delivered ? 'Complete' : 'Pending atelier update'}
-                  complete={delivered}
-                />
-                <ProgressStep
-                  label={order.deliveryMethod === 'atelier' ? 'Atelier Collection' : 'Courier Dispatch'}
-                  detail={paymentPending
-                    ? 'Estimate follows payment arrangement'
-                    : delivered
-                      ? 'Complete'
-                      : `${formatDate(dispatchStart)} – ${formatDate(dispatchEnd)}`}
-                  complete={delivered}
-                />
-              </div>
-              <p className="mt-3 font-body text-body-md text-light-on-surface-variant">Progress and dispatch dates are estimates; live atelier tracking is not available yet.</p>
-            </section>
+            {cancelled ? (
+              <section className="mx-auto max-w-6xl px-6 pb-10 lg:px-page-margin">
+                <p role="status" className="rounded-sm border border-light-error-container bg-light-error-container p-5 font-body text-body-md text-light-on-error-container">This order has been cancelled. Contact the atelier if you need assistance.</p>
+              </section>
+            ) : (
+              <section aria-label="Order progress" className="mx-auto max-w-6xl px-6 pb-10 lg:px-page-margin">
+                <div className="grid grid-cols-1 gap-6 rounded-sm border border-light-outline-variant bg-sage-green p-6 sm:grid-cols-2 sm:p-8 lg:grid-cols-4">
+                  <ProgressStep
+                    label={paymentPending ? 'Order Received' : 'Order Confirmed'}
+                    detail={paymentPending ? 'Awaiting bank transfer' : formatDate(new Date(order.createdAt))}
+                    complete
+                    active={paymentPending}
+                  />
+                  <ProgressStep
+                    label="In Atelier Tailoring"
+                    detail={paymentPending ? 'Begins after payment is arranged' : 'Estimated 7 to 10 working days'}
+                    active={!paymentPending && stageRank === 1}
+                    complete={!paymentPending && stageRank > 1}
+                  />
+                  <ProgressStep
+                    label="Quality & Pressing"
+                    detail={stageRank > 2 ? 'Complete' : 'Pending atelier update'}
+                    active={!paymentPending && stageRank === 2}
+                    complete={stageRank > 2}
+                  />
+                  <ProgressStep
+                    label={order.deliveryMethod === 'atelier' ? 'Atelier Collection' : 'Courier Dispatch'}
+                    detail={paymentPending
+                      ? 'Estimate follows payment arrangement'
+                      : delivered
+                        ? 'Complete'
+                        : `${formatDate(dispatchStart)} – ${formatDate(dispatchEnd)}`}
+                    active={!paymentPending && stageRank === 3}
+                    complete={delivered}
+                  />
+                </div>
+                <p className="mt-3 font-body text-body-md text-light-on-surface-variant">Progress and dispatch dates are estimates; live atelier tracking is not available yet.</p>
+              </section>
+            )}
 
             <section className="mx-auto max-w-6xl px-6 pb-16 lg:px-page-margin lg:pb-section">
               <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">

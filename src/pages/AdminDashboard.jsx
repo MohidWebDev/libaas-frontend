@@ -5,7 +5,7 @@ import api from '../services/api';
 
 const navigation = [
   { label: 'Overview', href: '#overview', icon: 'dashboard' },
-  { label: 'Orders', href: '#recent-orders', icon: 'receipt_long' },
+  { label: 'Orders', href: '/admin/orders', icon: 'receipt_long' },
   { label: 'Silhouettes', href: '/admin/products', icon: 'checkroom' },
   { label: 'Sales Breakdown', href: '#sales-breakdown', icon: 'palette' },
   { label: 'Atelier Stock', href: '#stock-watch', icon: 'inventory_2' },
@@ -33,6 +33,8 @@ function formatDate(dateString) {
 }
 
 function getStatusLabel(status) {
+  if (status === 'quality_check') return 'Quality Check';
+  if (status === 'dispatched') return 'Dispatched';
   if (status === 'in_atelier') return 'In Atelier';
   if (status === 'delivered') return 'Delivered';
   if (status === 'cancelled') return 'Cancelled';
@@ -41,6 +43,8 @@ function getStatusLabel(status) {
 
 function getStatusClass(status) {
   if (status === 'delivered') return 'bg-powder-blue text-light-on-tertiary-container';
+  if (status === 'dispatched') return 'bg-powder-blue text-light-on-tertiary-container';
+  if (status === 'quality_check') return 'bg-soft-lavender text-light-on-surface';
   if (status === 'cancelled') return 'bg-light-error-container text-light-on-error-container';
   if (status === 'in_atelier') return 'bg-blush-pink text-light-on-secondary-container';
   return 'bg-sage-green text-light-primary';
@@ -228,7 +232,7 @@ function AdminDashboard() {
                       <h2 className="font-headline text-headline-md text-light-on-surface">Recent Orders</h2>
                       <p className="mt-1 font-body text-body-sm text-light-on-surface-variant">Latest customer orders across the store.</p>
                     </div>
-                    <span className="font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">{dashboard.recentOrders.length} shown</span>
+                    <Link to="/admin/orders" className="border-b border-accent pb-0.5 font-label text-label-sm uppercase tracking-widest text-light-primary">Manage Orders</Link>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[700px] border-collapse text-left">

@@ -25,15 +25,22 @@ function formatDate(dateString) {
 }
 
 function getOrderStatus(order) {
+  if (order.status === 'cancelled') return 'Cancelled';
   if (order.status === 'delivered') return 'Delivered';
   if (order.paymentStatus === 'awaiting_transfer') return 'Awaiting Transfer';
+  if (order.status === 'quality_check') return 'Quality Check';
+  if (order.status === 'dispatched') return 'Dispatched';
   if (order.status === 'in_atelier') return 'In Atelier Tailoring';
   return 'Order Received';
 }
 
 function getOrderStatusStyle(order) {
+  if (order.status === 'cancelled') return 'bg-light-error-container text-light-on-error-container';
   if (order.status === 'delivered') return 'bg-powder-blue text-light-on-tertiary-container';
   if (order.paymentStatus === 'awaiting_transfer') return 'bg-soft-lavender text-light-on-surface';
+  if (order.status === 'quality_check') return 'bg-soft-lavender text-light-on-surface';
+  if (order.status === 'dispatched') return 'bg-powder-blue text-light-on-tertiary-container';
+  if (order.status === 'in_atelier') return 'bg-blush-pink text-light-on-secondary-container';
   return 'bg-sage-green text-light-primary';
 }
 
