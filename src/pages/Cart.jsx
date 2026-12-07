@@ -218,7 +218,11 @@ function Cart() {
                   </div>
 
                   <div className="flex flex-col gap-3 pt-1">
-                    <button type="button" onClick={() => setStatus('Checkout is not available yet. Your bag has been saved.')} disabled={!cart.items.length} className="inline-flex w-full items-center justify-center rounded-sm bg-light-primary px-8 py-4 font-label text-label-lg uppercase tracking-widest text-light-on-primary transition-colors hover:bg-light-primary-container disabled:cursor-not-allowed disabled:opacity-50">Proceed to Checkout</button>
+                    {cart.items.length ? (
+                      <Link to="/checkout" className="inline-flex w-full items-center justify-center rounded-sm bg-light-primary px-8 py-4 font-label text-label-lg uppercase tracking-widest text-light-on-primary transition-colors hover:bg-light-primary-container">Proceed to Checkout</Link>
+                    ) : (
+                      <button type="button" disabled className="inline-flex w-full cursor-not-allowed items-center justify-center rounded-sm bg-light-primary px-8 py-4 font-label text-label-lg uppercase tracking-widest text-light-on-primary opacity-50">Proceed to Checkout</button>
+                    )}
                     <Link to="/collections" className="inline-flex w-full items-center justify-center rounded-sm border border-light-primary bg-transparent px-8 py-3.5 font-label text-label-lg uppercase tracking-widest text-light-primary transition-colors hover:bg-sage-green">Continue Shopping</Link>
                   </div>
 
