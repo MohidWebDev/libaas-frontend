@@ -1,0 +1,88 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Raleway:wght@300;400;500;600&family=Spline+Sans+Mono:wght@400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-accent: #C5A059;
+  --color-blush-pink: #F5E2E2;
+  --color-sage-green: #E2ECE3;
+  --color-powder-blue: #E2EFF5;
+  --color-sand-beige: #EFE8DC;
+  --color-soft-lavender: #ECE6F2;
+  --color-ivory: #FEFCFA;
+  --color-light-primary: #334537;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #4A5D4E;
+  --color-light-on-primary-container: #FFFFFF;
+  --color-light-secondary: #7C5454;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #F5E2E2;
+  --color-light-on-secondary-container: #482728;
+  --color-light-tertiary: #2B4450;
+  --color-light-on-tertiary: #FFFFFF;
+  --color-light-tertiary-container: #E2EFF5;
+  --color-light-on-tertiary-container: #19343F;
+  --color-light-surface: #FCF9F4;
+  --color-light-on-surface: #1C1C19;
+  --color-light-surface-container-low: #F6F3EE;
+  --color-light-surface-container: #F0EDE9;
+  --color-light-surface-variant: #DFE4DD;
+  --color-light-on-surface-variant: #434843;
+  --color-light-outline: #737872;
+  --color-light-outline-variant: #C3C8C1;
+  --font-display: "Playfair Display", sans-serif;
+  --font-headline: "Playfair Display", sans-serif;
+  --font-title: "Raleway", sans-serif;
+  --font-body: "Raleway", sans-serif;
+  --font-label: "Raleway", sans-serif;
+  --text-display-lg: 56px;
+  --text-display-lg-mobile: 32px;
+  --text-headline-lg: 36px;
+  --text-headline-lg-mobile: 28px;
+  --text-headline-md: 24px;
+  --text-title-lg: 18px;
+  --text-body-lg: 16px;
+  --text-body-md: 14px;
+  --text-label-lg: 13px;
+  --text-label-sm: 11px;
+  --spacing-page-margin: 32px;
+  --spacing-section: 64px;
+  --transition-duration-state-change: 200ms;
+  --transition-duration-image-glide: 500ms;
+  --ease-state-change: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --ease-image-glide: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  font-family: "Raleway", sans-serif;
+  background: #FCF9F4;
+  color: #1C1C19;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  direction: ltr;
+  font-family: "Material Symbols Outlined";
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-rendering: optimizeLegibility;
+}
