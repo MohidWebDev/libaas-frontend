@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import BrandMark from './BrandMark';
+import { getAuthToken } from '../services/auth';
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const accountPath = getAuthToken() ? '/my-orders' : '/login';
+  const accountLabel = accountPath === '/my-orders' ? 'My Orders' : 'Account';
 
   return (
     <header className="sticky top-0 z-30 border-b border-light-outline-variant bg-light-surface">
@@ -27,7 +30,7 @@ function Header() {
           <button type="button" aria-label="Search collections" className="inline-flex h-10 w-10 items-center justify-center rounded-full text-light-on-surface transition-colors duration-state-change hover:bg-light-surface-container-low">
             <span className="material-symbols-outlined text-title-lg" aria-hidden="true">search</span>
           </button>
-          <Link to="/login" aria-label="Account" className="hidden h-10 w-10 items-center justify-center rounded-full text-light-on-surface transition-colors duration-state-change hover:bg-light-surface-container-low sm:inline-flex">
+          <Link to={accountPath} aria-label={accountLabel} className="hidden h-10 w-10 items-center justify-center rounded-full text-light-on-surface transition-colors duration-state-change hover:bg-light-surface-container-low sm:inline-flex">
             <span className="material-symbols-outlined text-title-lg" aria-hidden="true">person</span>
           </Link>
           <Link to="/cart" aria-label="Shopping bag" className="inline-flex h-10 w-10 items-center justify-center rounded-full text-light-on-surface transition-colors duration-state-change hover:bg-light-surface-container-low">
@@ -42,6 +45,7 @@ function Header() {
             <Link to="/collections" onClick={() => setMenuOpen(false)} className="font-label text-label-sm uppercase tracking-widest">Collections</Link>
             <Link to="/collections" onClick={() => setMenuOpen(false)} className="font-label text-label-sm uppercase tracking-widest">Pret &amp; Formals</Link>
             <a href="/#atelier" onClick={() => setMenuOpen(false)} className="font-label text-label-sm uppercase tracking-widest">Atelier</a>
+            <Link to={accountPath} onClick={() => setMenuOpen(false)} className="font-label text-label-sm uppercase tracking-widest">{accountLabel === 'Account' ? 'Sign In' : accountLabel}</Link>
           </div>
         </nav>
       )}
