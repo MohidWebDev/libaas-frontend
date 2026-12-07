@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import api from '../services/api';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
+import NotFound from './NotFound';
 import { clearAuth, getAuthToken } from '../services/auth';
 
 const fallbackDetail = {
@@ -26,7 +27,7 @@ const fallbackDetail = {
   delivery: 'Crafted to order in 7 to 10 working days. Complimentary bespoke length and sleeve adjustments are available at our Lahore, Karachi, and Islamabad ateliers.',
 };
 
-const relatedProducts = [
+const fallbackRelatedProducts = [
   { id: 'product-1', name: 'Meher Chikankari Set', material: 'Ivory cotton net · Sage threadwork', price: 16500, hover: 'hover:bg-sage-green', image: 'https://lh3.googleusercontent.com/aida/ALJJyrDgw-VvY_K_cU8sNqGwiuxaj5KSJYy5gsTSL7SC9JzDtHIKTs2UTQddt7UQlgLhK38AKMh33-MbCaoiycadYBUuakUUg9UG-64gOdwEDrKAuqHOoo6HmSxGd-oQ8s7e1mTLp1Wy1Zw7-SEhrZFr6I02U0lZMWCllhVnNfWGuhjel_OfXZSDhIaXxpEtXJL0QQrSAAYgBqTotDjRSLiR-d1BOJ2xGW8jlzu62EKd1-svleI1_F7rny3lvNkOgLs' },
   { id: 'product-3', name: 'Zoya Raw Silk Suit', material: 'Blush silk · Scalloped dupatta', price: 21200, hover: 'hover:bg-blush-pink', image: 'https://lh3.googleusercontent.com/aida/ALJJyrCHlKKD2UXKJSaRM2yCiBOqON73ojmu8ctNGrttW6IJ8F1G7NERaO1hczUtEQ8RLFqrnyIiU59Yr6oNFSi4gN5RXRnJglO-IWcI3_lXk4mUxNnw8OZFLPabQ3ICz07ZEymCuTFuLGYesBJRtxV8riXdnHS_wnXVgoMXauRaoMmAn2Pq4iEuipnb1hGSbHFKjnhFwU1Ry-wnhMFsKBWMbKriZknPRkdFok1i9PidjxNZ3G5oRJl4yQX4gkraJFg95A' },
   { id: 'product-5', name: 'Gulnar Anarkali', material: 'Sage organza · Blush resham', price: 27500, hover: 'hover:bg-sage-green', image: 'https://lh3.googleusercontent.com/aida/ALJJyrAKMWkWKNVbqoTKLkSCRaVxxsq8jAfBNwaQfDwvoXKiS9U2F8fBWOyJyYb8WkGforogmEhsRkoccnPvCR7t-siPZXsKfo1ElPKIAUGY1f_pI2jEVRy5uyo__ItamtZdg8OAaJYV38FJGzJ9gGOdRtR9TG3Ec7J-e7uQ_2PYyW3dHsMkVIzHWeTfzoXshIfcxd4GmUV8js12H_nReYwkVMcxrZPHaajgI6fIdTH0rNbsciglN6VMaB2NQI4dgUSx3w' },
@@ -38,21 +39,47 @@ function ProductDetail() {
   const navigate = useNavigate();
   const [product, setProduct] = useState(fallbackDetail);
   const [mainImage, setMainImage] = useState(fallbackDetail.image);
+  const [unavailableProductId, setUnavailableProductId] = useState('');
   const [selectedColor, setSelectedColor] = useState('Powder Blue');
   const [selectedSize, setSelectedSize] = useState('S');
   const [bagLabel, setBagLabel] = useState('Add to Bag');
   const [bagStatus, setBagStatus] = useState('');
   const [addingToBag, setAddingToBag] = useState(false);
+  const [relatedProducts, setRelatedProducts] = useState(fallbackRelatedProducts);
 
   useEffect(() => {
+    let active = true;
     api.get(`/products/${productId}`)
       .then(({ data }) => {
+        if (!active) return;
         const next = { ...fallbackDetail, ...data.product, id: productId };
         setProduct(next);
         setMainImage(next.image);
         setSelectedColor(next.colorway || 'Powder Blue');
       })
+      .catch((error) => {
+        if (active && error.response?.status === 404) setUnavailableProductId(productId);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [productId]);
+
+  useEffect(() => {
+    let active = true;
+    api.get('/products')
+      .then(({ data }) => {
+        if (!active) return;
+        setRelatedProducts((data.products || [])
+          .filter((item) => item.id !== productId)
+          .slice(0, 4));
+      })
       .catch(() => {});
+
+    return () => {
+      active = false;
+    };
   }, [productId]);
 
   async function addToBag() {
@@ -81,6 +108,8 @@ function ProductDetail() {
   }
 
   const gallery = product.gallery?.length ? product.gallery : [product.image];
+
+  if (unavailableProductId === productId) return <NotFound />;
 
   return (
     <div className="flex min-h-screen flex-col bg-light-surface text-light-on-surface antialiased">

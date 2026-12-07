@@ -17,3 +17,5 @@ Start the Vite development server:
 ```bash
 npm run dev
 ```
+
+The public storefront is available at `http://localhost:5173`. After signing in with the configured admin account, manage products at `/admin/products`.

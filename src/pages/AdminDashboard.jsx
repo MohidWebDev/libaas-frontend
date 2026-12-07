@@ -6,7 +6,7 @@ import api from '../services/api';
 const navigation = [
   { label: 'Overview', href: '#overview', icon: 'dashboard' },
   { label: 'Orders', href: '#recent-orders', icon: 'receipt_long' },
-  { label: 'Silhouettes', href: '/collections', icon: 'checkroom' },
+  { label: 'Silhouettes', href: '/admin/products', icon: 'checkroom' },
   { label: 'Sales Breakdown', href: '#sales-breakdown', icon: 'palette' },
   { label: 'Atelier Stock', href: '#stock-watch', icon: 'inventory_2' },
   { label: 'Clients', href: '#clients', icon: 'group' },
@@ -290,7 +290,7 @@ function AdminDashboard() {
                   <section id="stock-watch" className="flex flex-col gap-4 rounded-sm border border-light-outline-variant bg-ivory p-6">
                     <div className="flex items-center justify-between border-b border-light-outline-variant pb-3">
                       <h2 className="font-headline text-headline-md text-light-on-surface">Stock Watch</h2>
-                      <Link to="/collections" className="border-b border-accent pb-0.5 font-label text-label-sm uppercase tracking-widest text-light-primary">Catalog</Link>
+                      <Link to="/admin/products" className="border-b border-accent pb-0.5 font-label text-label-sm uppercase tracking-widest text-light-primary">Catalog</Link>
                     </div>
                     {dashboard.tracking.inventory ? (
                       <p className="font-body text-body-md text-light-on-surface-variant">Inventory levels are available.</p>
