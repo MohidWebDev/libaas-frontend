@@ -22,7 +22,7 @@ function Login() {
       const storage = remember ? window.localStorage : window.sessionStorage;
       storage.setItem('libaas_token', data.token);
       storage.setItem('libaas_user', JSON.stringify(data.user));
-      navigate(location.state?.from?.pathname || '/');
+      navigate(location.state?.from?.pathname || (data.user.role === 'admin' ? '/admin' : '/'));
     } catch (error) {
       const message = error.response?.data?.message || 'Unable to sign in. Please try again.';
       setStatus(message);

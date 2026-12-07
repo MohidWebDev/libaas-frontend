@@ -79,6 +79,7 @@ function Profile() {
         id: data.profile.id,
         name: data.profile.name,
         email: data.profile.email,
+        role: data.profile.role,
       }));
       setSuccessMessage('Your profile and preferences have been saved.');
     } catch (error) {

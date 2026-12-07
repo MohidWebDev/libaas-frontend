@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import BrandMark from './BrandMark';
-import { getAuthToken } from '../services/auth';
+import { getAuthToken, getStoredUser } from '../services/auth';
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const accountPath = getAuthToken() ? '/profile' : '/login';
-  const accountLabel = accountPath === '/profile' ? 'Profile' : 'Account';
+  const isAuthenticated = Boolean(getAuthToken());
+  const accountPath = isAuthenticated
+    ? (getStoredUser()?.role === 'admin' ? '/admin' : '/profile')
+    : '/login';
+  const accountLabel = accountPath === '/admin' ? 'Atelier Admin' : accountPath === '/profile' ? 'Profile' : 'Account';
 
   return (
     <header className="sticky top-0 z-30 border-b border-light-outline-variant bg-light-surface">

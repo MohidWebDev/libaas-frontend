@@ -12,6 +12,8 @@ import MyOrders from './pages/MyOrders';
 import OrderDetail from './pages/OrderDetail';
 import Profile from './pages/Profile';
 import ProtectedRoute from './components/ProtectedRoute';
+import AdminRoute from './components/AdminRoute';
+import AdminDashboard from './pages/AdminDashboard';
 
 function App() {
   return (
@@ -29,6 +31,9 @@ function App() {
           <Route path="/my-orders" element={<MyOrders />} />
           <Route path="/orders/:reference" element={<OrderDetail />} />
           <Route path="/orders/:reference/success" element={<OrderSuccess />} />
+        </Route>
+        <Route element={<AdminRoute />}>
+          <Route path="/admin" element={<AdminDashboard />} />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Routes>
