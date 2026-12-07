@@ -5,8 +5,8 @@ import { getAuthToken } from '../services/auth';
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const accountPath = getAuthToken() ? '/my-orders' : '/login';
-  const accountLabel = accountPath === '/my-orders' ? 'My Orders' : 'Account';
+  const accountPath = getAuthToken() ? '/profile' : '/login';
+  const accountLabel = accountPath === '/profile' ? 'Profile' : 'Account';
 
   return (
     <header className="sticky top-0 z-30 border-b border-light-outline-variant bg-light-surface">

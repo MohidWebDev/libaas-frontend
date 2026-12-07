@@ -119,6 +119,7 @@ function MyOrders() {
 
           <nav aria-label="Account sections" className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-light-outline-variant lg:gap-8">
             <span aria-current="page" className="border-b-2 border-accent pb-3 font-label text-label-sm uppercase tracking-widest text-light-primary">My Orders</span>
+            <Link to="/profile" className="pb-3 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant transition-colors hover:text-light-primary">My Profile</Link>
             <Link to="/collections" className="pb-3 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant transition-colors hover:text-light-primary">Collections</Link>
             <Link to="/cart" className="pb-3 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant transition-colors hover:text-light-primary">Shopping Bag</Link>
           </nav>
