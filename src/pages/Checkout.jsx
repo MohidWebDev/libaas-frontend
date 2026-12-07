@@ -23,7 +23,6 @@ function Checkout() {
   const [address, setAddress] = useState(emptyAddress);
   const [deliveryMethod, setDeliveryMethod] = useState('courier');
   const [paymentMethod, setPaymentMethod] = useState('cod');
-  const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState('');
@@ -78,7 +77,7 @@ function Checkout() {
     setSubmitting(true);
     try {
       const { data } = await api.post('/orders', { address, deliveryMethod, paymentMethod: selectedPaymentMethod });
-      setOrder(data.order);
+      navigate(`/orders/${encodeURIComponent(data.order.reference)}/success`);
     } catch (error) {
       if (error.response?.status === 401) {
         clearAuth();
@@ -121,27 +120,6 @@ function Checkout() {
           {status && <p role="alert" className="mb-6 rounded-sm border border-light-outline-variant bg-ivory px-5 py-3 font-body text-body-md text-light-error">{status}</p>}
           {loading ? (
             <p className="py-16 text-center font-body text-body-md text-light-on-surface-variant">Loading checkout...</p>
-          ) : order ? (
-            <div className="mx-auto flex max-w-2xl flex-col items-center gap-6 border border-light-outline-variant bg-ivory p-8 text-center sm:p-12">
-              <span className="material-symbols-outlined text-4xl text-light-primary" aria-hidden="true">check_circle</span>
-              <div className="flex flex-col gap-3">
-                <p className="font-label text-label-sm uppercase tracking-widest text-light-primary">Order placed</p>
-                <h2 className="font-headline text-headline-lg-mobile text-light-on-surface lg:text-headline-lg">Thank you, {order.address.fullName}</h2>
-                <p className="font-body text-body-md text-light-on-surface-variant">Your reference is <strong className="font-medium text-light-on-surface">{order.reference}</strong>.</p>
-              </div>
-              <div className="w-full rounded-sm bg-soft-lavender p-5 text-left">
-                <p className="font-body text-body-md text-light-on-surface">
-                  {order.paymentMethod === 'cod'
-                    ? 'Payment is due to the courier on delivery.'
-                      : 'Payment is pending. Bank transfer instructions are not configured in the app yet; arrange payment directly with Libaas.'}
-                </p>
-                <p className="mt-2 font-body text-body-md text-light-on-surface-variant">Order total: {formatPrice(order.total)}</p>
-              </div>
-              <div className="flex w-full flex-col gap-3 sm:flex-row">
-                <Link to="/collections" className="inline-flex flex-1 items-center justify-center rounded-sm bg-light-primary px-6 py-3.5 font-label text-label-lg uppercase tracking-widest text-light-on-primary transition-colors hover:bg-light-primary-container">Continue Shopping</Link>
-                <Link to="/" className="inline-flex flex-1 items-center justify-center rounded-sm border border-light-primary px-6 py-3.5 font-label text-label-lg uppercase tracking-widest text-light-primary transition-colors hover:bg-sage-green">Return Home</Link>
-              </div>
-            </div>
           ) : cart.items.length === 0 ? (
             <div className="flex flex-col items-center gap-4 border border-light-outline-variant bg-ivory p-10 text-center">
               <h2 className="font-headline text-headline-md text-light-on-surface">Your Shopping Bag is Empty</h2>
