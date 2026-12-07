@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import BrandMark from './BrandMark';
 
 function Footer() {
@@ -21,9 +22,9 @@ function Footer() {
         <div className="flex flex-col gap-3 md:col-span-2">
           <h3 className="font-label text-label-sm uppercase tracking-widest text-light-on-surface">Maison</h3>
           <ul className="flex flex-col gap-2 font-body text-body-md text-light-on-surface-variant">
-            <li><a href="#collections" className="transition-colors hover:text-light-primary">Collections</a></li>
-            <li><a href="#arrivals" className="transition-colors hover:text-light-primary">New Arrivals</a></li>
-            <li><a href="#atelier" className="transition-colors hover:text-light-primary">Our Craft</a></li>
+            <li><Link to="/collections" className="transition-colors hover:text-light-primary">Collections</Link></li>
+            <li><Link to="/collections" className="transition-colors hover:text-light-primary">New Arrivals</Link></li>
+            <li><a href="/#atelier" className="transition-colors hover:text-light-primary">Our Craft</a></li>
           </ul>
         </div>
         <div className="flex flex-col gap-3 md:col-span-2">
