@@ -27,6 +27,8 @@ const fallbackDetail = {
   delivery: 'Crafted to order in 7 to 10 working days. Complimentary bespoke length and sleeve adjustments are available at our Lahore, Karachi, and Islamabad ateliers.',
 };
 
+const defaultSizes = ['XS', 'S', 'M', 'L', 'Custom'];
+
 const fallbackRelatedProducts = [
   { id: 'product-1', name: 'Meher Chikankari Set', material: 'Ivory cotton net · Sage threadwork', price: 16500, hover: 'hover:bg-sage-green', image: 'https://lh3.googleusercontent.com/aida/ALJJyrDgw-VvY_K_cU8sNqGwiuxaj5KSJYy5gsTSL7SC9JzDtHIKTs2UTQddt7UQlgLhK38AKMh33-MbCaoiycadYBUuakUUg9UG-64gOdwEDrKAuqHOoo6HmSxGd-oQ8s7e1mTLp1Wy1Zw7-SEhrZFr6I02U0lZMWCllhVnNfWGuhjel_OfXZSDhIaXxpEtXJL0QQrSAAYgBqTotDjRSLiR-d1BOJ2xGW8jlzu62EKd1-svleI1_F7rny3lvNkOgLs' },
   { id: 'product-3', name: 'Zoya Raw Silk Suit', material: 'Blush silk · Scalloped dupatta', price: 21200, hover: 'hover:bg-blush-pink', image: 'https://lh3.googleusercontent.com/aida/ALJJyrCHlKKD2UXKJSaRM2yCiBOqON73ojmu8ctNGrttW6IJ8F1G7NERaO1hczUtEQ8RLFqrnyIiU59Yr6oNFSi4gN5RXRnJglO-IWcI3_lXk4mUxNnw8OZFLPabQ3ICz07ZEymCuTFuLGYesBJRtxV8riXdnHS_wnXVgoMXauRaoMmAn2Pq4iEuipnb1hGSbHFKjnhFwU1Ry-wnhMFsKBWMbKriZknPRkdFok1i9PidjxNZ3G5oRJl4yQX4gkraJFg95A' },
@@ -41,11 +43,15 @@ function ProductDetail() {
   const [mainImage, setMainImage] = useState(fallbackDetail.image);
   const [unavailableProductId, setUnavailableProductId] = useState('');
   const [selectedColor, setSelectedColor] = useState('Powder Blue');
-  const [selectedSize, setSelectedSize] = useState('S');
+  const [selectedSizeChoice, setSelectedSizeChoice] = useState('S');
   const [bagLabel, setBagLabel] = useState('Add to Bag');
   const [bagStatus, setBagStatus] = useState('');
   const [addingToBag, setAddingToBag] = useState(false);
   const [relatedProducts, setRelatedProducts] = useState(fallbackRelatedProducts);
+  const availableSizes = product.sizes?.length ? product.sizes : defaultSizes;
+  const selectedSize = availableSizes.includes(selectedSizeChoice)
+    ? selectedSizeChoice
+    : availableSizes[0] || 'S';
 
   useEffect(() => {
     let active = true;
@@ -177,8 +183,8 @@ function ProductDetail() {
                   <a href="#sizing-details" className="border-b border-light-outline-variant font-body text-body-md text-light-primary transition-colors hover:border-accent">Size Guide</a>
                 </div>
                 <div className="grid grid-cols-5 gap-2">
-                  {['XS', 'S', 'M', 'L', 'Custom'].map((size) => (
-                    <button key={size} type="button" onClick={() => setSelectedSize(size)} className={`rounded-sm py-2.5 font-label text-label-sm uppercase tracking-widest transition-colors ${selectedSize === size ? 'border border-light-primary bg-light-primary text-light-on-primary' : 'border border-light-outline-variant text-light-on-surface hover:border-light-primary'}`}>{size}</button>
+                  {availableSizes.map((size) => (
+                    <button key={size} type="button" onClick={() => setSelectedSizeChoice(size)} className={`rounded-sm py-2.5 font-label text-label-sm uppercase tracking-widest transition-colors ${selectedSize === size ? 'border border-light-primary bg-light-primary text-light-on-primary' : 'border border-light-outline-variant text-light-on-surface hover:border-light-primary'}`}>{size}</button>
                   ))}
                 </div>
               </div>

@@ -15,6 +15,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import AdminRoute from './components/AdminRoute';
 import AdminDashboard from './pages/AdminDashboard';
 import AdminProducts from './pages/AdminProducts';
+import AdminProductForm from './pages/AdminProductForm';
 
 function App() {
   return (
@@ -36,6 +37,8 @@ function App() {
         <Route element={<AdminRoute />}>
           <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/admin/products" element={<AdminProducts />} />
+          <Route path="/admin/products/new" element={<AdminProductForm key="new-product" />} />
+          <Route path="/admin/products/:productId/edit" element={<AdminProductForm key="edit-product" />} />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Routes>

@@ -3,21 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import { clearAuth, getStoredUser } from '../services/auth';
 import api from '../services/api';
 
-const emptyForm = {
-  name: '',
-  sku: '',
-  capsule: '',
-  category: 'pret',
-  fabricType: 'cotton',
-  price: '',
-  material: '',
-  colorway: '',
-  description: '',
-  image: '',
-  alt: '',
-  stock: '',
-};
-
 const filters = [
   { value: 'all', label: 'All Pieces' },
   { value: 'pret', label: 'Pret' },
@@ -37,24 +22,6 @@ function getStockLabel(stock) {
   return `${stock} · In stock`;
 }
 
-function getFormValues(product) {
-  if (!product) return emptyForm;
-  return {
-    name: product.name,
-    sku: product.sku,
-    capsule: product.capsule,
-    category: product.category,
-    fabricType: product.fabricType,
-    price: String(product.price),
-    material: product.material,
-    colorway: product.colorway,
-    description: product.description,
-    image: product.image,
-    alt: product.alt || '',
-    stock: product.stock === null ? '' : String(product.stock),
-  };
-}
-
 function AdminProducts() {
   const navigate = useNavigate();
   const admin = getStoredUser();
@@ -66,10 +33,6 @@ function AdminProducts() {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('active');
-  const [formOpen, setFormOpen] = useState(false);
-  const [editingProduct, setEditingProduct] = useState(null);
-  const [form, setForm] = useState(emptyForm);
-  const [saving, setSaving] = useState(false);
   const [busyProductId, setBusyProductId] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -116,49 +79,6 @@ function AdminProducts() {
         .some((value) => value.toLowerCase().includes(query));
     });
   }, [filter, products, search, statusFilter]);
-
-  function openCreateForm() {
-    setEditingProduct(null);
-    setForm(emptyForm);
-    setErrorMessage('');
-    setFormOpen(true);
-  }
-
-  function openEditForm(product) {
-    setEditingProduct(product);
-    setForm(getFormValues(product));
-    setErrorMessage('');
-    setFormOpen(true);
-  }
-
-  async function submitProduct(event) {
-    event.preventDefault();
-    setSaving(true);
-    setErrorMessage('');
-    setNotice('');
-
-    const payload = {
-      ...form,
-      price: Number(form.price),
-      stock: form.stock === '' ? null : Number(form.stock),
-    };
-
-    try {
-      if (editingProduct) {
-        await api.patch(`/admin/products/${editingProduct.id}`, payload);
-        setNotice(`${form.name} has been updated.`);
-      } else {
-        await api.post('/admin/products', payload);
-        setNotice(`${form.name} has been added to the catalog.`);
-      }
-      setFormOpen(false);
-      setReloadKey((key) => key + 1);
-    } catch (error) {
-      setErrorMessage(error.response?.data?.message || 'Unable to save this silhouette. Please try again.');
-    } finally {
-      setSaving(false);
-    }
-  }
 
   async function toggleArchive(product) {
     const action = product.active ? 'archive' : 'restore';
@@ -263,17 +183,17 @@ function AdminProducts() {
               <h1 className="font-headline text-headline-lg-mobile text-light-on-surface lg:text-headline-lg">Manage Silhouettes</h1>
               <p className="font-body text-body-md text-light-on-surface-variant">Edit product details, availability, and tracked inventory.</p>
             </div>
-            <button type="button" onClick={openCreateForm} className="inline-flex items-center justify-center gap-2 self-start rounded-sm bg-light-primary px-5 py-3 font-label text-label-sm uppercase tracking-widest text-light-on-primary transition-colors hover:bg-light-primary-container sm:self-auto">
+            <Link to="/admin/products/new" className="inline-flex items-center justify-center gap-2 self-start rounded-sm bg-light-primary px-5 py-3 font-label text-label-sm uppercase tracking-widest text-light-on-primary transition-colors hover:bg-light-primary-container sm:self-auto">
               <span className="material-symbols-outlined text-body-md" aria-hidden="true">add</span>
               Add Silhouette
-            </button>
+            </Link>
           </div>
 
           {notice && <p role="status" className="rounded-sm border border-light-outline-variant bg-sage-green px-4 py-3 font-body text-body-md text-light-primary">{notice}</p>}
           {errorMessage && (
             <div className="flex flex-wrap items-center justify-between gap-4 rounded-sm border border-light-outline-variant bg-ivory px-5 py-4">
               <p role="alert" className="font-body text-body-md text-light-error">{errorMessage}</p>
-              {!formOpen && <button type="button" onClick={() => { setLoading(true); setReloadKey((key) => key + 1); }} className="border-b border-accent pb-0.5 font-label text-label-sm uppercase tracking-widest text-light-primary">Try again</button>}
+              <button type="button" onClick={() => { setLoading(true); setReloadKey((key) => key + 1); }} className="border-b border-accent pb-0.5 font-label text-label-sm uppercase tracking-widest text-light-primary">Try again</button>
             </div>
           )}
 
@@ -346,7 +266,7 @@ function AdminProducts() {
                       </td>
                       <td className="px-5 py-4 text-right sm:px-6">
                         <div className="inline-flex items-center gap-4 font-label text-label-sm uppercase tracking-widest">
-                          <button type="button" onClick={() => openEditForm(product)} className="border-b border-accent pb-0.5 text-light-primary hover:opacity-80">Edit</button>
+                          <Link to={`/admin/products/${product.id}/edit`} className="border-b border-accent pb-0.5 text-light-primary hover:opacity-80">Edit</Link>
                           <button type="button" disabled={busyProductId === product.id} onClick={() => toggleArchive(product)} className="text-light-on-surface-variant hover:text-light-primary disabled:opacity-50">
                             {busyProductId === product.id ? 'Saving' : product.active ? 'Archive' : 'Restore'}
                           </button>
@@ -367,84 +287,6 @@ function AdminProducts() {
         </main>
       </div>
 
-      {formOpen && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-light-on-surface/40 p-4 py-8 sm:items-center">
-          <section role="dialog" aria-modal="true" aria-labelledby="product-form-title" className="w-full max-w-3xl rounded-sm border border-light-outline-variant bg-light-surface p-5 shadow-xl sm:p-8">
-            <div className="mb-6 flex items-start justify-between gap-4">
-              <div>
-                <span className="font-label text-label-sm uppercase tracking-widest text-light-primary">Atelier Catalog</span>
-                <h2 id="product-form-title" className="mt-1 font-headline text-headline-md text-light-on-surface">{editingProduct ? 'Edit Silhouette' : 'Add Silhouette'}</h2>
-              </div>
-              <button type="button" onClick={() => setFormOpen(false)} aria-label="Close product form" className="material-symbols-outlined text-light-on-surface-variant hover:text-light-primary">close</button>
-            </div>
-            {errorMessage && <p role="alert" className="mb-4 rounded-sm bg-light-error-container px-4 py-3 font-body text-body-md text-light-on-error-container">{errorMessage}</p>}
-            <form onSubmit={submitProduct} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <label className="flex flex-col gap-1.5 font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">
-                Silhouette name
-                <input required maxLength="100" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} className="rounded-sm border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md normal-case tracking-normal text-light-on-surface focus:border-light-primary focus:ring-0" />
-              </label>
-              <label className="flex flex-col gap-1.5 font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">
-                SKU
-                <input required maxLength="40" value={form.sku} onChange={(event) => setForm({ ...form, sku: event.target.value })} className="rounded-sm border border-light-outline-variant bg-light-surface px-3 py-2.5 font-mono text-body-md normal-case tracking-normal text-light-on-surface focus:border-light-primary focus:ring-0" />
-              </label>
-              <label className="flex flex-col gap-1.5 font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">
-                Capsule
-                <input required maxLength="80" value={form.capsule} onChange={(event) => setForm({ ...form, capsule: event.target.value })} className="rounded-sm border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md normal-case tracking-normal text-light-on-surface focus:border-light-primary focus:ring-0" />
-              </label>
-              <label className="flex flex-col gap-1.5 font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">
-                Price (PKR)
-                <input required type="number" min="1" step="1" value={form.price} onChange={(event) => setForm({ ...form, price: event.target.value })} className="rounded-sm border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md normal-case tracking-normal text-light-on-surface focus:border-light-primary focus:ring-0" />
-              </label>
-              <label className="flex flex-col gap-1.5 font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">
-                Category
-                <select value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })} className="rounded-sm border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md normal-case tracking-normal text-light-on-surface focus:border-light-primary focus:ring-0">
-                  <option value="pret">Pret</option>
-                  <option value="formals">Formals</option>
-                </select>
-              </label>
-              <label className="flex flex-col gap-1.5 font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">
-                Fabric
-                <select value={form.fabricType} onChange={(event) => setForm({ ...form, fabricType: event.target.value })} className="rounded-sm border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md normal-case tracking-normal text-light-on-surface focus:border-light-primary focus:ring-0">
-                  <option value="organza">Organza</option>
-                  <option value="silk">Raw Silk</option>
-                  <option value="cotton">Cotton</option>
-                  <option value="lawn">Lawn</option>
-                  <option value="other">Other</option>
-                </select>
-              </label>
-              <label className="flex flex-col gap-1.5 font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">
-                Material details
-                <input required maxLength="140" value={form.material} onChange={(event) => setForm({ ...form, material: event.target.value })} className="rounded-sm border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md normal-case tracking-normal text-light-on-surface focus:border-light-primary focus:ring-0" />
-              </label>
-              <label className="flex flex-col gap-1.5 font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">
-                Colorway
-                <input required maxLength="80" value={form.colorway} onChange={(event) => setForm({ ...form, colorway: event.target.value })} className="rounded-sm border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md normal-case tracking-normal text-light-on-surface focus:border-light-primary focus:ring-0" />
-              </label>
-              <label className="flex flex-col gap-1.5 font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant sm:col-span-2">
-                Image URL
-                <input required type="url" maxLength="2048" value={form.image} onChange={(event) => setForm({ ...form, image: event.target.value })} className="rounded-sm border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md normal-case tracking-normal text-light-on-surface focus:border-light-primary focus:ring-0" />
-              </label>
-              <label className="flex flex-col gap-1.5 font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant sm:col-span-2">
-                Image description (optional)
-                <input maxLength="180" value={form.alt} onChange={(event) => setForm({ ...form, alt: event.target.value })} className="rounded-sm border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md normal-case tracking-normal text-light-on-surface focus:border-light-primary focus:ring-0" />
-              </label>
-              <label className="flex flex-col gap-1.5 font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">
-                Stock quantity
-                <input type="number" min="0" step="1" value={form.stock} onChange={(event) => setForm({ ...form, stock: event.target.value })} placeholder="Blank = not tracked" className="rounded-sm border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md normal-case tracking-normal text-light-on-surface focus:border-light-primary focus:ring-0" />
-              </label>
-              <p className="self-end pb-2 font-body text-body-sm text-light-on-surface-variant">Leave blank for made-to-order or untracked inventory.</p>
-              <label className="flex flex-col gap-1.5 font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant sm:col-span-2">
-                Description
-                <textarea required maxLength="1200" rows="3" value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} className="rounded-sm border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md normal-case tracking-normal text-light-on-surface focus:border-light-primary focus:ring-0" />
-              </label>
-              <div className="mt-2 flex justify-end gap-3 sm:col-span-2">
-                <button type="button" onClick={() => setFormOpen(false)} className="rounded-sm border border-light-outline-variant px-5 py-3 font-label text-label-sm uppercase tracking-widest text-light-primary">Cancel</button>
-                <button type="submit" disabled={saving} className="rounded-sm bg-light-primary px-5 py-3 font-label text-label-sm uppercase tracking-widest text-light-on-primary transition-colors hover:bg-light-primary-container disabled:opacity-60">{saving ? 'Saving...' : editingProduct ? 'Save Changes' : 'Add Silhouette'}</button>
-              </div>
-            </form>
-          </section>
-        </div>
-      )}
     </div>
   );
 }
