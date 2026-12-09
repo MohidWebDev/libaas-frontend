@@ -8,9 +8,18 @@ import AdminSidebar from '../components/AdminSidebar';
 
 const filters = [
   { value: 'all', label: 'All Customers' },
-  { value: 'ordered', label: 'Has Ordered' },
-  { value: 'none', label: 'No Orders Yet' },
+  { value: 'active', label: 'Active' },
+  { value: 'inactive', label: 'Inactive' },
 ];
+
+const atelierOptions = [
+  { value: 'lahore', label: 'Lahore · Gulberg III' },
+  { value: 'karachi', label: 'Karachi · Clifton Block 4' },
+  { value: 'islamabad', label: 'Islamabad · F-6 Markaz' },
+  { value: 'international', label: 'International Client Services' },
+];
+
+const inputClass = 'w-full rounded-sm border border-light-outline-variant bg-light-surface px-4 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-0';
 
 const avatarStyles = [
   'bg-blush-pink text-light-on-secondary-container',
@@ -21,7 +30,7 @@ const avatarStyles = [
 ];
 
 // Shared column layout for the list header and rows; stacks below xl.
-const rowGrid = 'xl:grid xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_6rem_9rem_4rem]';
+const rowGrid = 'xl:grid xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_6rem_9rem_5rem]';
 
 function formatPrice(amount) {
   return `PKR ${Number(amount || 0).toLocaleString('en-PK')}`;
@@ -38,8 +47,8 @@ function getAtelierLabel(atelier) {
 }
 
 function matchesFilter(user, filter) {
-  if (filter === 'ordered') return user.orderCount > 0;
-  if (filter === 'none') return user.orderCount === 0;
+  if (filter === 'active') return user.status === 'active';
+  if (filter === 'inactive') return user.status !== 'active';
   return true;
 }
 
@@ -47,12 +56,16 @@ function AdminUsers() {
   const navigate = useNavigate();
   const admin = getStoredUser();
   const [users, setUsers] = useState([]);
-  const [summary, setSummary] = useState({ total: 0, withOrders: 0, subscribed: 0 });
+  const [summary, setSummary] = useState({ total: 0, active: 0, inactive: 0 });
   const [filter, setFilter] = useState('all');
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState('');
   const [selectedUser, setSelectedUser] = useState(null);
+  const [notice, setNotice] = useState('');
+  const [editForm, setEditForm] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [modalError, setModalError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
@@ -63,7 +76,7 @@ function AdminUsers() {
         if (!active) return;
         // The API only returns customers; this also guards against older backends that sent every account.
         setUsers((data.users || []).filter((user) => user.role !== 'admin' && user.role !== 'staff'));
-        setSummary(data.summary || { total: 0, withOrders: 0, subscribed: 0 });
+        setSummary(data.summary || { total: 0, active: 0, inactive: 0 });
         setErrorMessage('');
       })
       .catch((error) => {
@@ -98,6 +111,93 @@ function AdminUsers() {
     });
   }, [filter, search, users]);
 
+  function closeModal() {
+    setSelectedUser(null);
+    setEditForm(null);
+    setModalError('');
+  }
+
+  function handleAuthError(error) {
+    if (error.response?.status === 401) {
+      clearAuth();
+      navigate('/login', { replace: true, state: { from: { pathname: '/admin/users' } } });
+      return true;
+    }
+    if (error.response?.status === 403) {
+      navigate('/', { replace: true });
+      return true;
+    }
+    return false;
+  }
+
+  function startEdit() {
+    setModalError('');
+    setEditForm({
+      firstName: selectedUser.firstName || '',
+      lastName: selectedUser.lastName || '',
+      email: selectedUser.email,
+      phone: selectedUser.phone || '',
+      atelier: selectedUser.atelier || 'lahore',
+    });
+  }
+
+  async function saveDetails(event) {
+    event.preventDefault();
+    setSaving(true);
+    setModalError('');
+    try {
+      const { data } = await api.patch(`/admin/users/${encodeURIComponent(selectedUser.id)}`, editForm);
+      setUsers((current) => current.map((item) => (item.id === data.user.id ? data.user : item)));
+      setSelectedUser(data.user);
+      setEditForm(null);
+      setNotice(`${data.user.name}'s details were updated.`);
+    } catch (error) {
+      if (handleAuthError(error)) return;
+      setModalError(error.response?.data?.message || 'Unable to save these details. Please try again.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function toggleActive() {
+    const deactivating = selectedUser.status === 'active';
+    if (deactivating && !window.confirm(`Deactivate ${selectedUser.name}? They will be signed out and unable to sign in until reactivated.`)) return;
+
+    setSaving(true);
+    setModalError('');
+    try {
+      const { data } = await api.patch(`/admin/users/${encodeURIComponent(selectedUser.id)}/status`, { active: !deactivating });
+      setUsers((current) => current.map((item) => (item.id === data.user.id ? data.user : item)));
+      setSelectedUser(data.user);
+      setNotice(`${data.user.name}'s account was ${deactivating ? 'deactivated' : 'reactivated'}.`);
+      setReloadKey((key) => key + 1);
+    } catch (error) {
+      if (handleAuthError(error)) return;
+      setModalError(error.response?.data?.message || 'Unable to update this account. Please try again.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function deleteAccount() {
+    if (!window.confirm(`Permanently delete ${selectedUser.name}'s account? This cannot be undone.`)) return;
+
+    setSaving(true);
+    setModalError('');
+    try {
+      await api.delete(`/admin/users/${encodeURIComponent(selectedUser.id)}`);
+      setUsers((current) => current.filter((item) => item.id !== selectedUser.id));
+      setNotice(`${selectedUser.name}'s account was deleted.`);
+      closeModal();
+      setReloadKey((key) => key + 1);
+    } catch (error) {
+      if (handleAuthError(error)) return;
+      setModalError(error.response?.data?.message || 'Unable to delete this account. Please try again.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
   function signOut() {
     clearAuth();
     navigate('/login');
@@ -127,10 +227,11 @@ function AdminUsers() {
             <div className="flex items-center gap-3"><span className="h-px w-6 bg-accent" aria-hidden="true" /><span className="font-label text-label-sm uppercase tracking-widest text-light-primary">Online Customers</span></div>
             <h1 className="font-headline text-headline-lg-mobile text-light-on-surface lg:text-headline-lg">Manage Users</h1>
             <p className="font-body text-body-md text-light-on-surface-variant">
-              {summary.total} customers · {summary.withOrders} have ordered · {summary.subscribed} subscribed to letters
+              {summary.total} customers · {summary.active} active · {summary.inactive} inactive
             </p>
           </div>
 
+          {notice && <p role="status" className="rounded-sm border border-light-outline-variant bg-sage-green px-4 py-3 font-body text-body-md text-light-primary">{notice}</p>}
           {errorMessage && (
             <div className="flex flex-wrap items-center justify-between gap-4 rounded-sm border border-light-outline-variant bg-ivory px-5 py-4">
               <p role="alert" className="font-body text-body-md text-light-error">{errorMessage}</p>
@@ -174,7 +275,7 @@ function AdminUsers() {
                   <div className="flex items-center justify-between gap-4 xl:contents">
                     <span className="whitespace-nowrap tabular-nums text-light-on-surface xl:text-right">{user.orderCount ? formatPrice(user.orderValue) : '—'}</span>
                     <div className="font-label text-label-sm uppercase tracking-widest xl:text-right">
-                      <button type="button" onClick={() => setSelectedUser(user)} className="border-b border-accent pb-0.5 text-light-primary hover:opacity-80">View</button>
+                      <button type="button" onClick={() => { setNotice(''); setSelectedUser(user); }} className="border-b border-accent pb-0.5 text-light-primary hover:opacity-80">Manage</button>
                     </div>
                   </div>
                 </li>
@@ -189,22 +290,58 @@ function AdminUsers() {
       </div>
 
       {selectedUser && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-light-on-surface/40 p-4 py-8 sm:items-center" onClick={(event) => { if (event.target === event.currentTarget) setSelectedUser(null); }}>
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-light-on-surface/40 p-4 py-8 sm:items-center" onClick={(event) => { if (event.target === event.currentTarget) closeModal(); }}>
           <section role="dialog" aria-modal="true" aria-labelledby="admin-user-detail-title" className="w-full max-w-2xl rounded-sm border border-light-outline-variant bg-light-surface p-5 shadow-xl sm:p-8">
             <div className="mb-6 flex items-start justify-between gap-4 border-b border-light-outline-variant pb-4">
-              <div><span className="font-label text-label-sm uppercase tracking-widest text-light-primary">Customer</span><h2 id="admin-user-detail-title" className="mt-1 font-headline text-headline-md">{selectedUser.name}</h2></div>
-              <button type="button" onClick={() => setSelectedUser(null)} aria-label="Close customer details" className="material-symbols-outlined text-light-on-surface-variant hover:text-light-primary">close</button>
+              <div>
+                <span className="font-label text-label-sm uppercase tracking-widest text-light-primary">Customer</span>
+                <h2 id="admin-user-detail-title" className="mt-1 flex flex-wrap items-center gap-3 font-headline text-headline-md">
+                  {selectedUser.name}
+                  {selectedUser.status !== 'active' && <span className="rounded-sm bg-light-surface-container px-2 py-0.5 font-label text-label-sm uppercase tracking-wide text-light-on-surface-variant">Inactive</span>}
+                </h2>
+              </div>
+              <button type="button" onClick={closeModal} aria-label="Close customer details" className="material-symbols-outlined text-light-on-surface-variant hover:text-light-primary">close</button>
             </div>
-            <dl className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
-              <div><dt className={detailLabel}>Email</dt><dd className="mt-1 break-all font-body text-body-md">{selectedUser.email}</dd></div>
-              <div><dt className={detailLabel}>Phone</dt><dd className="mt-1 font-body text-body-md">{selectedUser.phone || 'Not provided'}</dd></div>
-              <div><dt className={detailLabel}>Preferred Atelier</dt><dd className="mt-1 font-body text-body-md">{getAtelierLabel(selectedUser.atelier)}</dd></div>
-              <div><dt className={detailLabel}>Account Status</dt><dd className="mt-1 font-body text-body-md">{selectedUser.status === 'active' ? 'Active' : 'Inactive'}</dd></div>
-              <div><dt className={detailLabel}>Favorite Palette</dt><dd className="mt-1 font-body text-body-md">{selectedUser.favoritePalette || 'Not selected'}</dd></div>
-              <div><dt className={detailLabel}>Seasonal Letters</dt><dd className="mt-1 font-body text-body-md">{selectedUser.newsletter ? 'Subscribed' : 'Not subscribed'}</dd></div>
-              <div><dt className={detailLabel}>Orders</dt><dd className="mt-1 font-body text-body-md">{selectedUser.orderCount}</dd></div>
-              <div><dt className={detailLabel}>Lifetime Order Value</dt><dd className="mt-1 font-body text-body-md tabular-nums">{formatPrice(selectedUser.orderValue)}</dd></div>
-            </dl>
+
+            {editForm ? (
+              <form onSubmit={saveDetails} className="flex flex-col gap-5">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <label className="flex flex-col gap-2"><span className={detailLabel}>First Name</span><input required maxLength={50} value={editForm.firstName} onChange={(event) => setEditForm((current) => ({ ...current, firstName: event.target.value }))} className={inputClass} /></label>
+                  <label className="flex flex-col gap-2"><span className={detailLabel}>Last Name</span><input maxLength={50} value={editForm.lastName} onChange={(event) => setEditForm((current) => ({ ...current, lastName: event.target.value }))} className={inputClass} /></label>
+                  <label className="flex flex-col gap-2"><span className={detailLabel}>Email</span><input type="email" required maxLength={254} value={editForm.email} onChange={(event) => setEditForm((current) => ({ ...current, email: event.target.value }))} className={inputClass} /></label>
+                  <label className="flex flex-col gap-2"><span className={detailLabel}>Phone</span><input type="tel" maxLength={30} value={editForm.phone} onChange={(event) => setEditForm((current) => ({ ...current, phone: event.target.value }))} className={inputClass} /></label>
+                  <label className="flex flex-col gap-2 sm:col-span-2"><span className={detailLabel}>Preferred Atelier</span>
+                    <select value={editForm.atelier} onChange={(event) => setEditForm((current) => ({ ...current, atelier: event.target.value }))} className={inputClass}>
+                      {atelierOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                    </select>
+                  </label>
+                </div>
+                {modalError && <p role="alert" className="font-body text-body-md text-light-error">{modalError}</p>}
+                <div className="flex items-center gap-5">
+                  <button type="submit" disabled={saving} className="inline-flex items-center justify-center rounded-sm bg-light-primary px-6 py-3 font-label text-label-sm uppercase tracking-widest text-light-on-primary transition-colors hover:bg-light-primary-container disabled:opacity-60">{saving ? 'Saving...' : 'Save Details'}</button>
+                  <button type="button" onClick={() => { setEditForm(null); setModalError(''); }} className="font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant hover:text-light-primary">Cancel</button>
+                </div>
+              </form>
+            ) : (
+              <>
+                <dl className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
+                  <div><dt className={detailLabel}>Email</dt><dd className="mt-1 break-all font-body text-body-md">{selectedUser.email}</dd></div>
+                  <div><dt className={detailLabel}>Phone</dt><dd className="mt-1 font-body text-body-md">{selectedUser.phone || 'Not provided'}</dd></div>
+                  <div><dt className={detailLabel}>Preferred Atelier</dt><dd className="mt-1 font-body text-body-md">{getAtelierLabel(selectedUser.atelier)}</dd></div>
+                  <div><dt className={detailLabel}>Account Status</dt><dd className="mt-1 font-body text-body-md">{selectedUser.status === 'active' ? 'Active' : 'Inactive'}</dd></div>
+                  <div><dt className={detailLabel}>Favorite Palette</dt><dd className="mt-1 font-body text-body-md">{selectedUser.favoritePalette || 'Not selected'}</dd></div>
+                  <div><dt className={detailLabel}>Seasonal Letters</dt><dd className="mt-1 font-body text-body-md">{selectedUser.newsletter ? 'Subscribed' : 'Not subscribed'}</dd></div>
+                  <div><dt className={detailLabel}>Orders</dt><dd className="mt-1 font-body text-body-md">{selectedUser.orderCount}</dd></div>
+                  <div><dt className={detailLabel}>Lifetime Order Value</dt><dd className="mt-1 font-body text-body-md tabular-nums">{formatPrice(selectedUser.orderValue)}</dd></div>
+                </dl>
+                {modalError && <p role="alert" className="mt-5 font-body text-body-md text-light-error">{modalError}</p>}
+                <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-light-outline-variant pt-5 font-label text-label-sm uppercase tracking-widest">
+                  <button type="button" onClick={startEdit} disabled={saving} className="border-b border-accent pb-0.5 text-light-primary hover:opacity-80 disabled:opacity-50">Edit Details</button>
+                  <button type="button" onClick={toggleActive} disabled={saving} className="border-b border-transparent pb-0.5 text-light-on-surface-variant hover:border-light-outline-variant hover:text-light-primary disabled:opacity-50">{selectedUser.status === 'active' ? 'Deactivate Account' : 'Reactivate Account'}</button>
+                  <button type="button" onClick={deleteAccount} disabled={saving} className="ml-auto border-b border-transparent pb-0.5 text-light-error hover:border-light-error disabled:opacity-50">Delete Account</button>
+                </div>
+              </>
+            )}
           </section>
         </div>
       )}
