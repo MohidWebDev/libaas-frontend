@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+
 const cardTextColors = {
   blush: 'text-light-on-secondary-container',
   blue: 'text-light-on-tertiary-container',
@@ -31,10 +33,10 @@ function Collections({ collections }) {
               </header>
             </div>
             <footer>
-              <a href="#arrivals" className={`inline-flex items-center gap-2 border-b border-accent pb-1 font-label text-label-lg uppercase tracking-widest transition-opacity duration-state-change hover:opacity-80 ${cardTextColors[collection.theme]}`}>
+              <Link to="/collections" className={`inline-flex items-center gap-2 border-b border-accent pb-1 font-label text-label-lg uppercase tracking-widest transition-opacity duration-state-change hover:opacity-80 ${cardTextColors[collection.theme]}`}>
                 <span>Discover Edit</span>
                 <span className="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
-              </a>
+              </Link>
             </footer>
           </article>
         ))}

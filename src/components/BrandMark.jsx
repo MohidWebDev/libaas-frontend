@@ -9,9 +9,9 @@ function BrandMark({ compact = false }) {
   return (
     <div className="flex items-center gap-2.5">
       {star}
-      <a href="#" className="font-headline text-headline-md uppercase tracking-widest text-light-on-surface">
+      <span className="font-headline text-headline-md uppercase tracking-widest text-light-on-surface">
         Libaas
-      </a>
+      </span>
       {star}
     </div>
   );

@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+
 function Hero({ heroImage }) {
   return (
     <section className="mx-auto max-w-7xl px-6 py-12 lg:px-page-margin lg:py-5">
@@ -12,8 +14,7 @@ function Hero({ heroImage }) {
             Modern Pakistani silhouettes crafted in sunlit organza, hand-embroidered chikankari, and pure raw silk—where heirloom needlework meets unhurried minimalism.
           </p>
           <div className="flex flex-wrap items-center gap-4 pt-2">
-            <a href="#arrivals" className="inline-flex items-center justify-center rounded-sm bg-light-primary px-8 py-3.5 font-label text-label-lg uppercase tracking-widest text-light-on-primary transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">Explore Collection</a>
-            <a href="#collections" className="inline-flex items-center justify-center rounded-sm border border-light-primary bg-transparent px-8 py-3.5 font-label text-label-lg uppercase tracking-widest text-light-primary transition-colors duration-state-change ease-state-change hover:bg-sage-green focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">View Lookbook</a>
+            <Link to="/collections" className="inline-flex items-center justify-center rounded-sm bg-light-primary px-8 py-3.5 font-label text-label-lg uppercase tracking-widest text-light-on-primary transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">Explore Collection</Link>
           </div>
         </div>
 
