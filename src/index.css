@@ -90,6 +90,11 @@ body {
 
 /* Interactive elements show a pointer; disabled ones show a not-allowed cursor. */
 @layer base {
+  /* Browsers reset text-transform on buttons; inherit it so uppercase labels stay consistent. */
+  button {
+    text-transform: inherit;
+  }
+
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
   [role="tab"],

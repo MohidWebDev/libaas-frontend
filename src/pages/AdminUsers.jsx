@@ -29,6 +29,14 @@ const avatarStyles = [
   'bg-sand-beige text-light-on-surface',
 ];
 
+const passwordAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+
+function generatePassword(length = 12) {
+  const values = new Uint32Array(length);
+  window.crypto.getRandomValues(values);
+  return Array.from(values, (value) => passwordAlphabet[value % passwordAlphabet.length]).join('');
+}
+
 // Shared column layout for the list header and rows; stacks below xl.
 const rowGrid = 'xl:grid xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_6rem_9rem_5rem]';
 
@@ -64,6 +72,8 @@ function AdminUsers() {
   const [selectedUser, setSelectedUser] = useState(null);
   const [notice, setNotice] = useState('');
   const [editForm, setEditForm] = useState(null);
+  const [passwordDraft, setPasswordDraft] = useState(null);
+  const [passwordSaved, setPasswordSaved] = useState('');
   const [saving, setSaving] = useState(false);
   const [modalError, setModalError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
@@ -114,6 +124,8 @@ function AdminUsers() {
   function closeModal() {
     setSelectedUser(null);
     setEditForm(null);
+    setPasswordDraft(null);
+    setPasswordSaved('');
     setModalError('');
   }
 
@@ -154,6 +166,26 @@ function AdminUsers() {
     } catch (error) {
       if (handleAuthError(error)) return;
       setModalError(error.response?.data?.message || 'Unable to save these details. Please try again.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function resetPassword(event) {
+    event.preventDefault();
+    if (passwordDraft.length < 8) {
+      setModalError('Password must be at least 8 characters.');
+      return;
+    }
+    setSaving(true);
+    setModalError('');
+    try {
+      await api.post(`/admin/users/${encodeURIComponent(selectedUser.id)}/password`, { password: passwordDraft });
+      setPasswordSaved(passwordDraft);
+      setPasswordDraft(null);
+    } catch (error) {
+      if (handleAuthError(error)) return;
+      setModalError(error.response?.data?.message || 'Unable to reset this password. Please try again.');
     } finally {
       setSaving(false);
     }
@@ -334,9 +366,35 @@ function AdminUsers() {
                   <div><dt className={detailLabel}>Orders</dt><dd className="mt-1 font-body text-body-md">{selectedUser.orderCount}</dd></div>
                   <div><dt className={detailLabel}>Lifetime Order Value</dt><dd className="mt-1 font-body text-body-md tabular-nums">{formatPrice(selectedUser.orderValue)}</dd></div>
                 </dl>
+                {passwordDraft !== null && (
+                  <form onSubmit={resetPassword} className="mt-6 flex flex-col gap-3 rounded-sm border border-light-outline-variant bg-light-surface-container-low p-4">
+                    <label className="flex flex-col gap-2"><span className={detailLabel}>New Password</span>
+                      <div className="flex flex-col gap-2 sm:flex-row">
+                        <input required minLength={8} maxLength={128} value={passwordDraft} onChange={(event) => setPasswordDraft(event.target.value)} autoComplete="off" spellCheck={false} className={`${inputClass} font-mono`} />
+                        <button type="button" onClick={() => setPasswordDraft(generatePassword())} className="shrink-0 rounded-sm border border-light-primary px-4 py-2.5 font-label text-label-sm uppercase tracking-widest text-light-primary hover:bg-sage-green">Generate</button>
+                      </div>
+                    </label>
+                    <p className="font-body text-body-sm text-light-on-surface-variant">The customer is signed out everywhere and must use this password next time. Share it with them securely.</p>
+                    <div className="flex items-center gap-5 font-label text-label-sm uppercase tracking-widest">
+                      <button type="submit" disabled={saving} className="rounded-sm bg-light-primary px-5 py-2.5 uppercase tracking-widest text-light-on-primary hover:bg-light-primary-container disabled:opacity-60">{saving ? 'Saving...' : 'Set Password'}</button>
+                      <button type="button" onClick={() => { setPasswordDraft(null); setModalError(''); }} className="uppercase tracking-widest text-light-on-surface-variant hover:text-light-primary">Cancel</button>
+                    </div>
+                  </form>
+                )}
+                {passwordSaved && (
+                  <div role="status" className="mt-6 flex flex-col gap-2 rounded-sm border border-light-outline-variant bg-sage-green p-4">
+                    <span className="font-body text-body-md text-light-primary">Password updated. Give the customer this password — it won't be shown again.</span>
+                    <div className="flex flex-wrap items-center gap-4">
+                      <code className="rounded-sm bg-light-surface px-3 py-1.5 font-mono text-mono-sm text-light-on-surface">{passwordSaved}</code>
+                      <button type="button" onClick={() => navigator.clipboard?.writeText(passwordSaved)} className="border-b border-accent pb-0.5 font-label text-label-sm uppercase tracking-widest text-light-primary">Copy</button>
+                      <button type="button" onClick={() => setPasswordSaved('')} className="font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant hover:text-light-primary">Dismiss</button>
+                    </div>
+                  </div>
+                )}
                 {modalError && <p role="alert" className="mt-5 font-body text-body-md text-light-error">{modalError}</p>}
                 <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-light-outline-variant pt-5 font-label text-label-sm uppercase tracking-widest">
                   <button type="button" onClick={startEdit} disabled={saving} className="border-b border-accent pb-0.5 text-light-primary hover:opacity-80 disabled:opacity-50">Edit Details</button>
+                  <button type="button" onClick={() => { setModalError(''); setPasswordSaved(''); setPasswordDraft(generatePassword()); }} disabled={saving} className="border-b border-transparent pb-0.5 text-light-on-surface-variant hover:border-light-outline-variant hover:text-light-primary disabled:opacity-50">Reset Password</button>
                   <button type="button" onClick={toggleActive} disabled={saving} className="border-b border-transparent pb-0.5 text-light-on-surface-variant hover:border-light-outline-variant hover:text-light-primary disabled:opacity-50">{selectedUser.status === 'active' ? 'Deactivate Account' : 'Reactivate Account'}</button>
                   <button type="button" onClick={deleteAccount} disabled={saving} className="ml-auto border-b border-transparent pb-0.5 text-light-error hover:border-light-error disabled:opacity-50">Delete Account</button>
                 </div>
