@@ -266,7 +266,6 @@ function AdminProductForm() {
           <Link to="/admin/products" className="inline-flex items-center gap-2 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant hover:text-light-primary"><span className="material-symbols-outlined text-body-lg" aria-hidden="true">arrow_back</span><span className="hidden sm:inline">Back to Silhouettes</span></Link>
           <div className="flex items-center gap-4">
             <AdminAccountMenu admin={admin} onSignOut={signOut} />
-            {productId && <Link to={`/collections/${productId}`} target="_blank" rel="noreferrer" className="rounded-sm border border-light-primary px-4 py-2.5 font-label text-label-sm uppercase tracking-widest text-light-primary hover:bg-sage-green">Preview Live</Link>}
           </div>
         </header>
         <AdminMobileNav />
@@ -371,6 +370,12 @@ function AdminProductForm() {
               </section>
               <section className="flex flex-col gap-3 rounded-sm border border-light-outline-variant bg-ivory p-6">
                 <button type="submit" disabled={saving} className="inline-flex w-full items-center justify-center rounded-sm bg-light-primary px-8 py-4 font-label text-label-lg uppercase tracking-widest text-light-on-primary transition-colors hover:bg-light-primary-container disabled:cursor-not-allowed disabled:opacity-60">{saving ? 'Saving...' : 'Save Silhouette'}</button>
+                {productId && (
+                  <Link to={`/collections/${productId}`} target="_blank" rel="noreferrer" className="inline-flex w-full items-center justify-center gap-2 rounded-sm border border-light-primary px-8 py-3.5 font-label text-label-lg uppercase tracking-widest text-light-primary transition-colors hover:bg-sage-green">
+                    <span className="material-symbols-outlined text-body-lg" aria-hidden="true">open_in_new</span>
+                    Preview Live
+                  </Link>
+                )}
                 <Link to="/admin/products" className="inline-flex w-full items-center justify-center rounded-sm border border-light-primary px-8 py-3.5 font-label text-label-lg uppercase tracking-widest text-light-primary hover:bg-sage-green">Cancel</Link>
               </section>
             </aside>
