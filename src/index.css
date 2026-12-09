@@ -148,8 +148,15 @@ body {
 /* Links with an arrow: text and arrow grow slightly, arrow slides the way it points. */
 .arrow-link {
   transition-property: color, background-color, border-color, opacity, scale;
-  transition-duration: 250ms;
-  transition-timing-function: var(--ease-image-glide);
+  transition-duration: 300ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transform-origin: center;
+  /* Keep the text on its own compositor layer and unhinted so it scales as a smooth bitmap
+     instead of re-rendering at a new size when the transition ends. */
+  will-change: scale;
+  backface-visibility: hidden;
+  text-rendering: geometricPrecision;
+  -webkit-font-smoothing: antialiased;
 }
 
 .arrow-link:hover {
@@ -159,7 +166,8 @@ body {
 .arrow-fwd,
 .arrow-bwd {
   display: inline-block;
-  transition: translate 250ms var(--ease-image-glide);
+  transition: translate 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: translate;
 }
 
 :is(a, button):hover > .arrow-fwd,
