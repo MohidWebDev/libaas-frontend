@@ -139,7 +139,7 @@ function AdminDashboard() {
 
         <AdminMobileNav />
 
-        <main id="overview" className="flex flex-1 flex-col gap-8 px-5 py-8 sm:px-8 lg:gap-10 lg:px-10 lg:py-10">
+        <main className="flex flex-1 flex-col gap-8 px-5 py-8 sm:px-8 lg:gap-10 lg:px-10 lg:py-10">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div className="flex flex-col gap-2">
               <div className="flex items-center gap-3">
@@ -148,7 +148,6 @@ function AdminDashboard() {
               </div>
               <h1 className="font-headline text-headline-lg-mobile text-light-on-surface lg:text-headline-lg">Atelier Overview</h1>
             </div>
-            <p className="font-body text-body-md text-light-on-surface-variant">Live order and client data from this store.</p>
           </div>
 
           {loading && <p role="status" className="font-body text-body-md text-light-on-surface-variant">Loading dashboard data...</p>}
@@ -161,7 +160,7 @@ function AdminDashboard() {
 
           {dashboard && (
             <>
-              <section id="clients" aria-label="Key metrics" className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+              <section aria-label="Key metrics" className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
                 {metrics.map((metric, index) => (
                   <article key={metric.label} className={`flex min-h-40 flex-col justify-between gap-4 rounded-sm p-6 ${metricStyles[index].background}`}>
                     <span className={`font-label text-label-sm uppercase tracking-widest ${metricStyles[index].text}`}>{metric.label}</span>
@@ -172,7 +171,7 @@ function AdminDashboard() {
               </section>
 
               <section className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12 xl:gap-8">
-                <div id="recent-orders" className="overflow-hidden rounded-sm border border-light-outline-variant bg-ivory xl:col-span-8">
+                <div className="overflow-hidden rounded-sm border border-light-outline-variant bg-ivory xl:col-span-8">
                   <div className="flex items-center justify-between border-b border-light-outline-variant px-5 py-5 sm:px-6">
                     <div>
                       <h2 className="font-headline text-headline-md text-light-on-surface">Recent Orders</h2>
@@ -181,12 +180,11 @@ function AdminDashboard() {
                     <Link to="/admin/orders" className="border-b border-accent pb-0.5 font-label text-label-sm uppercase tracking-widest text-light-primary">Manage Orders</Link>
                   </div>
                   <div className="overflow-x-auto">
-                    <table className="w-full min-w-175 border-collapse text-left">
+                    <table className="w-full min-w-120 border-collapse text-left">
                       <thead>
                         <tr className="border-b border-light-outline-variant bg-light-surface-container-low font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">
                           <th className="px-5 py-3.5 font-medium sm:px-6">Order</th>
-                          <th className="px-5 py-3.5 font-medium sm:px-6">Client</th>
-                          <th className="px-5 py-3.5 font-medium sm:px-6">Silhouettes</th>
+                          <th className="px-5 py-3.5 font-medium sm:px-6">Client &amp; Items</th>
                           <th className="px-5 py-3.5 font-medium sm:px-6">Status</th>
                           <th className="px-5 py-3.5 text-right font-medium sm:px-6">Total</th>
                         </tr>
@@ -194,9 +192,14 @@ function AdminDashboard() {
                       <tbody className="divide-y divide-light-outline-variant font-body text-body-md">
                         {dashboard.recentOrders.length ? dashboard.recentOrders.map((order) => (
                           <tr key={order.reference} className="transition-colors hover:bg-light-surface">
-                            <td className="whitespace-nowrap px-5 py-4 font-mono text-mono-sm text-light-on-surface sm:px-6">{order.reference}</td>
-                            <td className="px-5 py-4 text-light-on-surface sm:px-6">{order.clientName}</td>
-                            <td className="max-w-52 px-5 py-4 text-light-on-surface-variant sm:px-6">{formatItems(order.items)}</td>
+                            <td className="px-5 py-4 sm:px-6">
+                              <span className="block whitespace-nowrap font-mono text-mono-sm text-light-on-surface">{order.reference}</span>
+                              <span className="block text-body-sm text-light-on-surface-variant">{formatDate(order.createdAt)}</span>
+                            </td>
+                            <td className="max-w-56 px-5 py-4 sm:px-6">
+                              <span className="block truncate text-light-on-surface">{order.clientName}</span>
+                              <span className="block truncate text-body-sm text-light-on-surface-variant">{formatItems(order.items)}</span>
+                            </td>
                             <td className="px-5 py-4 sm:px-6">
                               <span className={`inline-flex whitespace-nowrap rounded-sm px-2.5 py-1 font-label text-label-sm uppercase tracking-wide ${getStatusClass(order.status)}`}>{getStatusLabel(order.status)}</span>
                             </td>
@@ -204,7 +207,7 @@ function AdminDashboard() {
                           </tr>
                         )) : (
                           <tr>
-                            <td colSpan="5" className="px-6 py-12 text-center font-body text-body-md text-light-on-surface-variant">No customer orders have been placed yet.</td>
+                            <td colSpan="4" className="px-6 py-12 text-center font-body text-body-md text-light-on-surface-variant">No customer orders have been placed yet.</td>
                           </tr>
                         )}
                       </tbody>
@@ -213,7 +216,7 @@ function AdminDashboard() {
                 </div>
 
                 <div className="flex flex-col gap-6 xl:col-span-4">
-                  <section id="sales-breakdown" className="flex flex-col gap-5 rounded-sm bg-sand-beige p-6">
+                  <section className="flex flex-col gap-5 rounded-sm bg-sand-beige p-6">
                     <div>
                       <h2 className="font-headline text-headline-md text-light-on-surface">Top Silhouettes</h2>
                       <p className="mt-1 font-body text-body-sm text-light-on-surface-variant">Ranked by units included in orders.</p>
@@ -237,29 +240,31 @@ function AdminDashboard() {
                     )}
                   </section>
 
-                  <section id="stock-watch" className="flex flex-col gap-4 rounded-sm border border-light-outline-variant bg-ivory p-6">
-                    <div className="flex items-center justify-between border-b border-light-outline-variant pb-3">
-                      <h2 className="font-headline text-headline-md text-light-on-surface">Stock Watch</h2>
-                      <Link to="/admin/products" className="border-b border-accent pb-0.5 font-label text-label-sm uppercase tracking-widest text-light-primary">Catalog</Link>
-                    </div>
-                    {dashboard.tracking.inventory ? (
-                      <p className="font-body text-body-md text-light-on-surface-variant">Inventory levels are available.</p>
-                    ) : (
-                      <p className="font-body text-body-md text-light-on-surface-variant">Inventory quantities are not tracked in the current catalog.</p>
-                    )}
-                  </section>
+                  {dashboard.tracking?.inventory && (
+                    <section className="flex flex-col gap-4 rounded-sm border border-light-outline-variant bg-ivory p-6">
+                      <div className="flex items-center justify-between border-b border-light-outline-variant pb-3">
+                        <h2 className="font-headline text-headline-md text-light-on-surface">Low Stock</h2>
+                        <Link to="/admin/inventory" className="border-b border-accent pb-0.5 font-label text-label-sm uppercase tracking-widest text-light-primary">Inventory</Link>
+                      </div>
+                      {dashboard.lowStock?.items.length ? (
+                        <ul className="flex flex-col divide-y divide-light-outline-variant">
+                          {dashboard.lowStock.items.map((item) => (
+                            <li key={item.id} className="flex items-center justify-between gap-4 py-3">
+                              <div className="flex min-w-0 flex-col">
+                                <span className="truncate font-body text-body-md text-light-on-surface">{item.name}</span>
+                                <span className="font-mono text-mono-sm text-light-on-surface-variant">{item.sku}</span>
+                              </div>
+                              <span className={`shrink-0 font-label text-label-sm uppercase tracking-wide ${item.stock === 0 ? 'text-light-error' : 'text-light-on-surface-variant'}`}>{item.stock === 0 ? 'Out of stock' : `${item.stock} left`}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="font-body text-body-md text-light-on-surface-variant">Every tracked silhouette is above {dashboard.lowStock?.threshold ?? 5} units.</p>
+                      )}
+                    </section>
+                  )}
                 </div>
               </section>
-
-              {!dashboard.tracking.fittings && (
-                <section className="flex flex-col gap-2 rounded-sm border border-light-outline-variant bg-light-surface-container-low p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-                  <div>
-                    <h2 className="font-headline text-headline-sm text-light-on-surface">Fitting Bookings</h2>
-                    <p className="mt-1 font-body text-body-md text-light-on-surface-variant">Fitting appointments are not tracked by the current system.</p>
-                  </div>
-                  <Link to="/#atelier" className="self-start border-b border-accent pb-0.5 font-label text-label-sm uppercase tracking-widest text-light-primary sm:self-auto">Atelier information</Link>
-                </section>
-              )}
             </>
           )}
         </main>
