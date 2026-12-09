@@ -129,8 +129,7 @@ body {
     transition-timing-function: var(--ease-state-change);
   }
 
-  button:not(:disabled):active,
-  a.arrow-link:active {
+  button:not(:disabled):active {
     scale: 0.98;
   }
 
@@ -145,20 +144,7 @@ body {
   to { opacity: 1; }
 }
 
-/* Links with an arrow: text and arrow grow slightly, arrow slides the way it points. */
-.arrow-link {
-  transition-property: color, background-color, border-color, opacity, scale;
-  transition-duration: 300ms;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  transform-origin: center;
-}
-
-.arrow-link:hover {
-  scale: 1.05;
-  /* Never fade the text on hover: opacity changes switch the text rendering mode and leave it looking lighter. */
-  opacity: 1;
-}
-
+/* Links with an arrow: the arrow slides the way it points on hover. */
 .arrow-fwd,
 .arrow-bwd {
   display: inline-block;
@@ -198,6 +184,5 @@ body {
     transition-duration: 0.01ms !important;
   }
 
-  .arrow-link:hover,
-  .lift:hover { scale: none; translate: none; }
+  .lift:hover { translate: none; }
 }
