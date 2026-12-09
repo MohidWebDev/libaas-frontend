@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { getAuthToken } from '../services/auth';
 
 function Hero({ heroImage }) {
   return (
@@ -15,6 +16,9 @@ function Hero({ heroImage }) {
           </p>
           <div className="flex flex-wrap items-center gap-4 pt-2">
             <Link to="/collections" className="inline-flex items-center justify-center rounded-sm bg-light-primary px-8 py-3.5 font-label text-label-lg uppercase tracking-widest text-light-on-primary transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">Explore Collection</Link>
+            {!getAuthToken() && (
+              <Link to="/register" className="inline-flex items-center justify-center rounded-sm border border-light-primary bg-transparent px-8 py-3.5 font-label text-label-lg uppercase tracking-widest text-light-primary transition-colors duration-state-change ease-state-change hover:bg-sage-green focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">Create Account</Link>
+            )}
           </div>
         </div>
 

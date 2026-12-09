@@ -14,6 +14,7 @@ import Hero from '../components/Hero';
 import Collections from '../components/Collections';
 import Arrivals from '../components/Arrivals';
 import Atelier from '../components/Atelier';
+import JoinBanner from '../components/JoinBanner';
 import Footer from '../components/Footer';
 
 const fallbackData = {
@@ -75,6 +76,7 @@ function Home() {
         <Collections collections={homeData.collections} />
         <Arrivals arrivals={homeData.arrivals} />
         <Atelier image={homeData.atelierImage} />
+        <JoinBanner />
       </main>
       <Footer />
     </div>
