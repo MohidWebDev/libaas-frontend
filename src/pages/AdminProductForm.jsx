@@ -49,7 +49,7 @@ function AdminProductForm() {
   const [saving, setSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [loadFailure, setLoadFailure] = useState(null);
-  const loadError = loadFailure?.productId === productId ? loadFailure.message : '';
+  const loadError = loadFailure && loadFailure.productId === productId ? loadFailure.message : '';
   const loading = Boolean(productId) && loadedProductId !== productId && !loadError;
 
   useEffect(() => () => {
