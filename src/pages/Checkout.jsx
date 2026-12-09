@@ -100,7 +100,7 @@ function Checkout() {
               <span className="hidden sm:inline">Return to Bag</span>
             </Link>
           </div>
-          <div className="flex justify-center"><Link to="/" aria-label="Libaas home"><BrandMark compact /></Link></div>
+          <div className="flex justify-center"><Link to="/" aria-label="Libaas home"><BrandMark /></Link></div>
           <div className="flex justify-end font-body text-body-md text-light-on-surface-variant">{customer?.name || ''}</div>
         </div>
       </header>
