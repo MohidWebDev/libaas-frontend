@@ -150,10 +150,10 @@ function AdminProductForm() {
 
     const invalidFile = files.find((file) => (
       !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)
-      || file.size > 5 * 1024 * 1024
+      || file.size > 4 * 1024 * 1024
     ));
     if (invalidFile) {
-      setErrorMessage('Choose JPEG, PNG, or WebP images no larger than 5 MB each.');
+      setErrorMessage('Choose JPEG, PNG, or WebP images no larger than 4 MB each.');
       return;
     }
 
@@ -192,13 +192,15 @@ function AdminProductForm() {
       const files = gallery.filter((image) => image.file);
       let uploadedImages = [];
       if (files.length) {
-        const body = new FormData();
-        files.forEach(({ file }) => body.append('images', file));
-        const { data } = await api.post('/admin/products/images', body);
-        if (!Array.isArray(data.images) || data.images.length !== files.length) {
-          throw new Error('The image upload did not return all saved images. Please try again.');
+        for (const { file } of files) {
+          const body = new FormData();
+          body.append('images', file);
+          const { data } = await api.post('/admin/products/images', body);
+          if (!Array.isArray(data.images) || data.images.length !== 1) {
+            throw new Error('The image upload did not return a saved image. Please try again.');
+          }
+          uploadedImages.push(getImageUrl(data.images[0]));
         }
-        uploadedImages = data.images.map(getImageUrl);
       }
 
       let uploadIndex = 0;
@@ -345,7 +347,7 @@ function AdminProductForm() {
               </section>
 
               <section className="flex flex-col gap-6 rounded-sm border border-light-outline-variant bg-ivory p-6 sm:p-8">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-light-outline-variant pb-4"><h2 className="font-headline text-headline-md">Imagery</h2><span className="font-body text-body-md text-light-on-surface-variant">Up to 5 images · JPEG, PNG or WebP · 5 MB max each</span></div>
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-light-outline-variant pb-4"><h2 className="font-headline text-headline-md">Imagery</h2><span className="font-body text-body-md text-light-on-surface-variant">Up to 5 images · JPEG, PNG or WebP · 4 MB max each</span></div>
                 <label className="flex cursor-pointer flex-col items-center gap-2 rounded-sm border border-dashed border-accent bg-sand-beige p-8 text-center transition-colors hover:bg-blush-pink">
                   <span className="material-symbols-outlined text-headline-md text-light-primary" aria-hidden="true">add_photo_alternate</span>
                   <span className="font-body text-body-lg">Select editorial photographs</span>
