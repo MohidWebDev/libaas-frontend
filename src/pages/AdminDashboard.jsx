@@ -39,7 +39,7 @@ function getStatusClass(status) {
   if (status === 'delivered') return 'bg-powder-blue text-light-on-tertiary-container';
   if (status === 'dispatched') return 'bg-powder-blue text-light-on-tertiary-container';
   if (status === 'quality_check') return 'bg-soft-lavender text-light-on-surface';
-  if (status === 'cancelled') return 'bg-light-error-container text-light-on-error-container';
+  if (status === 'cancelled') return 'bg-blush-pink text-light-error';
   if (status === 'in_atelier') return 'bg-blush-pink text-light-on-secondary-container';
   return 'bg-sage-green text-light-primary';
 }

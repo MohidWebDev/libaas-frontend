@@ -50,7 +50,7 @@ function getStageStyle(status) {
   if (status === 'delivered' || status === 'dispatched') return 'bg-powder-blue text-light-on-tertiary-container';
   if (status === 'quality_check') return 'bg-soft-lavender text-light-on-surface';
   if (status === 'in_atelier') return 'bg-sage-green text-light-primary';
-  if (status === 'cancelled') return 'bg-light-error-container text-light-on-error-container';
+  if (status === 'cancelled') return 'bg-blush-pink text-light-error';
   return 'bg-blush-pink text-light-on-secondary-container';
 }
 
@@ -61,6 +61,9 @@ function matchesFilter(order, filter) {
   if (filter === 'delivered') return order.status === 'delivered';
   return true;
 }
+
+// Shared column layout for the list header and rows; stacks on small screens.
+const rowGrid = 'xl:grid xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1.2fr)_10.5rem_6.5rem_3rem]';
 
 function formatItems(items = []) {
   if (!items.length) return '—';
@@ -167,12 +170,6 @@ function AdminOrders() {
     }
   }
 
-  const metrics = [
-    { label: 'In Atelier Tailoring', value: summary.inAtelier, detail: 'Orders in the workshop', background: 'bg-sage-green', text: 'text-light-on-surface-variant' },
-    { label: 'Quality & Pressing', value: summary.qualityCheck, detail: 'Ready for muslin wrap', background: 'bg-powder-blue', text: 'text-light-on-tertiary-container' },
-    { label: 'Dispatched This Week', value: summary.dispatchedThisWeek, detail: 'Orders handed to courier', background: 'bg-blush-pink', text: 'text-light-on-secondary-container' },
-  ];
-
   return (
     <div className="flex min-h-screen bg-light-surface text-light-on-surface antialiased">
       <AdminSidebar />
@@ -190,13 +187,13 @@ function AdminOrders() {
 
         <AdminMobileNav />
 
-        <main className="flex flex-1 flex-col gap-8 px-5 py-8 sm:px-8 lg:gap-10 lg:px-10 lg:py-10">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center gap-3"><span className="h-px w-6 bg-accent" aria-hidden="true" /><span className="font-label text-label-sm uppercase tracking-widest text-light-primary">Atelier Fulfillment</span></div>
-              <h1 className="font-headline text-headline-lg-mobile text-light-on-surface lg:text-headline-lg">Manage Orders</h1>
-            </div>
-            <span className="font-body text-body-md tabular-nums text-light-on-surface-variant">{visibleOrders.length} {visibleOrders.length === 1 ? 'Order' : 'Orders'}</span>
+        <main className="flex flex-1 flex-col gap-8 px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center gap-3"><span className="h-px w-6 bg-accent" aria-hidden="true" /><span className="font-label text-label-sm uppercase tracking-widest text-light-primary">Atelier Fulfillment</span></div>
+            <h1 className="font-headline text-headline-lg-mobile text-light-on-surface lg:text-headline-lg">Manage Orders</h1>
+            <p className="font-body text-body-md text-light-on-surface-variant">
+              {summary.total} total · {summary.inAtelier} in atelier · {summary.qualityCheck} in quality check · {summary.dispatchedThisWeek} dispatched this week
+            </p>
           </div>
 
           {notice && <p role="status" className="rounded-sm border border-light-outline-variant bg-sage-green px-4 py-3 font-body text-body-md text-light-primary">{notice}</p>}
@@ -207,77 +204,57 @@ function AdminOrders() {
             </div>
           )}
 
-          <section aria-label="Fulfillment summary" className="grid grid-cols-1 gap-5 sm:grid-cols-3 sm:gap-6">
-            {metrics.map((metric) => (
-              <article key={metric.label} className={`flex flex-col gap-2 rounded-sm p-6 ${metric.background}`}>
-                <span className={`font-label text-label-sm uppercase tracking-widest ${metric.text}`}>{metric.label}</span>
-                <span className={`font-headline text-headline-md tabular-nums ${metric.text}`}>{metric.value.toLocaleString('en-PK')}</span>
-                <span className={`font-body text-body-md ${metric.text}`}>{metric.detail}</span>
-              </article>
-            ))}
-          </section>
-
-          <section className="flex flex-col gap-4 rounded-sm border border-light-outline-variant bg-ivory p-4 sm:px-6 md:flex-row md:items-center md:justify-between">
-            <div role="tablist" aria-label="Filter orders by stage" className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <section className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div role="tablist" aria-label="Filter orders by stage" className="flex flex-wrap items-center gap-x-5 gap-y-2">
               {filters.map((item) => (
                 <button key={item.value} type="button" role="tab" aria-selected={filter === item.value} onClick={() => setFilter(item.value)} className={`border-b pb-1 font-label text-label-sm uppercase tracking-widest transition-colors ${filter === item.value ? 'border-accent text-light-primary' : 'border-transparent text-light-on-surface-variant hover:text-light-primary'}`}>{item.label}</button>
               ))}
             </div>
-            <label className="relative w-full md:w-72">
-              <span className="sr-only">Search order number or client</span>
-              <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-title-lg text-light-on-surface-variant" aria-hidden="true">search</span>
-              <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search order # or client..." className="w-full rounded-sm border border-light-outline-variant bg-light-surface py-2 pl-10 pr-4 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-0" />
-            </label>
+            <label htmlFor="order-search" className="sr-only">Search order number or client</label>
+            <input id="order-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search order # or client..." className="w-full rounded-sm border border-light-outline-variant bg-light-surface px-4 py-2 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-0 lg:w-72" />
           </section>
 
-          <section id="orders-table" className="overflow-hidden rounded-sm border border-light-outline-variant bg-ivory">
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-262.5 border-collapse text-left">
-                <thead>
-                  <tr className="border-b border-light-outline-variant bg-light-surface-container-low font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">
-                    <th className="px-5 py-3.5 font-medium sm:px-6">Order</th>
-                    <th className="px-5 py-3.5 font-medium sm:px-6">Client &amp; City</th>
-                    <th className="px-5 py-3.5 font-medium sm:px-6">Silhouettes</th>
-                    <th className="px-5 py-3.5 font-medium sm:px-6">Placed</th>
-                    <th className="px-5 py-3.5 font-medium sm:px-6">Stage</th>
-                    <th className="px-5 py-3.5 text-right font-medium sm:px-6">Total</th>
-                    <th className="px-5 py-3.5 text-right font-medium sm:px-6">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-light-outline-variant font-body text-body-md">
-                  {visibleOrders.map((order) => (
-                    <tr key={order.reference} className="transition-colors hover:bg-light-surface">
-                      <td className="whitespace-nowrap px-5 py-4 font-mono text-mono-sm text-light-on-surface sm:px-6">#{order.reference}</td>
-                      <td className="px-5 py-4 sm:px-6">
-                        <div className="flex min-w-48 flex-col">
-                          <span className="font-medium text-light-on-surface">{order.clientName}</span>
-                          <span className="max-w-56 truncate text-body-sm text-light-on-surface-variant">{order.address?.city || '—'}{order.address?.street ? ` · ${order.address.street}` : ''}</span>
-                        </div>
-                      </td>
-                      <td className="max-w-56 px-5 py-4 text-light-on-surface-variant sm:px-6">{formatItems(order.items)}</td>
-                      <td className="whitespace-nowrap px-5 py-4 tabular-nums text-light-on-surface-variant sm:px-6">{formatDate(order.createdAt)}</td>
-                      <td className="px-5 py-4 sm:px-6">
-                        {order.status === 'cancelled' ? (
-                          <span className={`inline-flex whitespace-nowrap rounded-sm px-2.5 py-1 font-label text-label-sm uppercase tracking-wide ${getStageStyle(order.status)}`}>Cancelled</span>
-                        ) : (
-                          <select aria-label={`Order stage for ${order.reference}`} disabled={busyReference === order.reference} value={order.status} onChange={(event) => updateStage(order, event.target.value)} className="rounded-sm border border-light-outline-variant bg-light-surface px-3 py-1.5 font-body text-body-md text-light-primary focus:border-light-primary focus:ring-0 disabled:opacity-60">
-                            {stages.map((stage) => <option key={stage.value} value={stage.value}>{stage.label}</option>)}
-                          </select>
-                        )}
-                      </td>
-                      <td className="whitespace-nowrap px-5 py-4 text-right tabular-nums text-light-on-surface sm:px-6">{formatPrice(order.total)}</td>
-                      <td className="whitespace-nowrap px-5 py-4 text-right font-label text-label-sm uppercase tracking-widest sm:px-6">
-                        <button type="button" onClick={() => setSelectedOrder(order)} className="border-b border-accent pb-0.5 text-light-primary hover:opacity-80">View</button>
-                      </td>
-                    </tr>
-                  ))}
-                  {!loading && !errorMessage && visibleOrders.length === 0 && (
-                    <tr><td colSpan="7" className="px-6 py-12 text-center font-body text-body-md text-light-on-surface-variant">{orders.length ? 'No orders match these filters.' : 'No customer orders have been placed yet.'}</td></tr>
-                  )}
-                  {loading && <tr><td colSpan="7" className="px-6 py-12 text-center font-body text-body-md text-light-on-surface-variant">Loading atelier orders...</td></tr>}
-                </tbody>
-              </table>
+          <section aria-label="Orders" className="overflow-hidden rounded-sm border border-light-outline-variant bg-ivory">
+            <div className={`hidden items-center gap-x-4 border-b border-light-outline-variant bg-light-surface-container-low px-6 py-3.5 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant ${rowGrid}`}>
+              <span>Client</span>
+              <span>Silhouettes</span>
+              <span>Stage</span>
+              <span className="text-right">Total</span>
+              <span />
             </div>
+            <ul className="divide-y divide-light-outline-variant font-body text-body-md">
+              {visibleOrders.map((order) => (
+                <li key={order.reference} className={`grid grid-cols-1 gap-x-6 gap-y-3 px-5 py-4 transition-colors hover:bg-light-surface sm:grid-cols-2 sm:px-6 xl:items-center xl:gap-x-4 ${rowGrid}`}>
+                  <div className="flex min-w-0 flex-col">
+                    <span className="truncate font-medium text-light-on-surface">{order.clientName}</span>
+                    <span className="truncate text-body-sm text-light-on-surface-variant"><span className="font-mono text-mono-sm">#{order.reference}</span> · {formatDate(order.createdAt)}</span>
+                  </div>
+                  <div className="flex min-w-0 flex-col">
+                    <span className="truncate text-light-on-surface">{formatItems(order.items)}</span>
+                    <span className="truncate text-body-sm text-light-on-surface-variant">{order.address?.city || '—'}</span>
+                  </div>
+                  <div>
+                    {order.status === 'cancelled' ? (
+                      <span className={`inline-flex whitespace-nowrap rounded-sm px-2.5 py-1 font-label text-label-sm uppercase tracking-wide ${getStageStyle(order.status)}`}>Cancelled</span>
+                    ) : (
+                      <select aria-label={`Order stage for ${order.reference}`} disabled={busyReference === order.reference} value={order.status} onChange={(event) => updateStage(order, event.target.value)} className="w-full rounded-sm border border-light-outline-variant bg-light-surface px-3 py-1.5 font-body text-body-md text-light-primary focus:border-light-primary focus:ring-0 disabled:opacity-60">
+                        {stages.map((stage) => <option key={stage.value} value={stage.value}>{stage.label}</option>)}
+                      </select>
+                    )}
+                  </div>
+                  <div className="flex items-center justify-between gap-4 xl:contents">
+                    <span className="whitespace-nowrap tabular-nums text-light-on-surface xl:text-right">{formatPrice(order.total)}</span>
+                    <div className="font-label text-label-sm uppercase tracking-widest xl:text-right">
+                      <button type="button" onClick={() => setSelectedOrder(order)} className="border-b border-accent pb-0.5 text-light-primary hover:opacity-80">View</button>
+                    </div>
+                  </div>
+                </li>
+              ))}
+              {loading && <li className="px-6 py-12 text-center text-light-on-surface-variant">Loading atelier orders...</li>}
+              {!loading && !errorMessage && visibleOrders.length === 0 && (
+                <li className="px-6 py-12 text-center text-light-on-surface-variant">{orders.length ? 'No orders match these filters.' : 'No customer orders have been placed yet.'}</li>
+              )}
+            </ul>
           </section>
         </main>
       </div>
