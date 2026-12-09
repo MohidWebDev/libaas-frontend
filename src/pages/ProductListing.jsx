@@ -52,11 +52,6 @@ function ProductListing() {
       <main className="flex-1">
         <section className="mx-auto max-w-7xl px-6 pb-10 pt-12 lg:px-page-margin lg:pb-12 lg:pt-16">
           <div className="mx-auto flex max-w-2xl flex-col items-center gap-4 text-center">
-            <nav aria-label="Breadcrumb" className="flex items-center gap-2 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">
-              <Link to="/" className="transition-colors hover:text-light-primary">Home</Link>
-              <span className="text-accent" aria-hidden="true">/</span>
-              <span className="text-light-primary">Spring &amp; Summer ‘26</span>
-            </nav>
             <h1 className="font-display text-display-lg-mobile text-balance text-light-on-surface lg:text-display-lg">Spring &amp; Summer ‘26</h1>
             <p className="font-body text-body-lg text-pretty text-light-on-surface-variant">
               Airy silhouettes in hand-embroidered chikankari, sheer organza, and luminous raw silk—composed in our signature seasonal pastels.
