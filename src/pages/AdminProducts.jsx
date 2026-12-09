@@ -25,6 +25,9 @@ const stockFilters = [
   { value: 'untracked', label: 'Not tracked' },
 ];
 
+// Shared column layout for the list header and rows; stacks on small screens.
+const rowGrid = 'md:grid md:grid-cols-[minmax(0,1fr)_7rem_10rem_9rem]';
+
 function getStockState(stock, threshold) {
   if (stock === null) return 'untracked';
   if (stock === 0) return 'out';
@@ -187,13 +190,6 @@ function AdminProducts() {
     navigate('/login');
   }
 
-  const metrics = [
-    { label: 'Active Silhouettes', value: summary.active, background: 'bg-sage-green' },
-    { label: 'Low Stock', value: summary.lowStock, background: 'bg-blush-pink' },
-    { label: 'Untracked Inventory', value: summary.untracked, background: 'bg-powder-blue' },
-    { label: 'Active Capsules', value: summary.capsules, background: 'bg-soft-lavender' },
-  ];
-
   return (
     <div className="flex min-h-screen bg-light-surface text-light-on-surface antialiased">
       <AdminSidebar />
@@ -214,7 +210,7 @@ function AdminProducts() {
 
         <AdminMobileNav />
 
-        <main className="flex flex-1 flex-col gap-8 px-5 py-8 sm:px-8 lg:gap-10 lg:px-10 lg:py-10">
+        <main className="flex flex-1 flex-col gap-8 px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div className="flex flex-col gap-2">
               <div className="flex items-center gap-3">
@@ -222,7 +218,9 @@ function AdminProducts() {
                 <span className="font-label text-label-sm uppercase tracking-widest text-light-primary">Atelier Catalog</span>
               </div>
               <h1 className="font-headline text-headline-lg-mobile text-light-on-surface lg:text-headline-lg">Manage Silhouettes</h1>
-              <p className="font-body text-body-md text-light-on-surface-variant">Edit product details and availability, and update stock levels inline. Items at or below {summary.lowStockThreshold} units are flagged as low stock.</p>
+              <p className="font-body text-body-md text-light-on-surface-variant">
+                {summary.active} active · {summary.lowStock} low stock · {summary.untracked} not tracked
+              </p>
             </div>
             <Link to="/admin/products/new" className="inline-flex items-center justify-center gap-2 self-start rounded-sm bg-light-primary px-5 py-3 font-label text-label-sm uppercase tracking-widest text-light-on-primary transition-colors hover:bg-light-primary-container sm:self-auto">
               <span className="material-symbols-outlined text-body-md" aria-hidden="true">add</span>
@@ -238,127 +236,92 @@ function AdminProducts() {
             </div>
           )}
 
-          <section aria-label="Catalog summary" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {metrics.map((metric) => (
-              <article key={metric.label} className={`flex min-h-32 flex-col justify-between gap-4 rounded-sm p-5 ${metric.background}`}>
-                <span className="font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">{metric.label}</span>
-                <span className="font-headline text-headline-md tabular-nums text-light-on-surface">{metric.value.toLocaleString('en-PK')}</span>
-              </article>
-            ))}
-          </section>
-
-          <section className="flex flex-col gap-5 border-y border-light-outline-variant py-5">
-            <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-              <div role="tablist" aria-label="Filter silhouettes by collection" className="flex flex-wrap items-center gap-5">
-                {filters.map((item) => (
-                  <button key={item.value} type="button" role="tab" aria-selected={filter === item.value} onClick={() => setFilter(item.value)} className={`pb-1 font-label text-label-sm uppercase tracking-widest transition-colors ${filter === item.value ? 'border-b border-accent text-light-primary' : 'text-light-on-surface-variant hover:text-light-primary'}`}>
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                <label htmlFor="catalog-search" className="sr-only">Search silhouettes or SKU</label>
-                <input id="catalog-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search silhouette or SKU..." className="w-full rounded-sm border border-light-outline-variant bg-light-surface px-4 py-2 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-0 sm:w-64" />
-                <label htmlFor="stock-filter" className="sr-only">Filter by stock level</label>
-                <select id="stock-filter" value={stockFilter} onChange={(event) => setStockFilter(event.target.value)} className="rounded-sm border border-light-outline-variant bg-light-surface px-3 py-2 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-0">
-                  {stockFilters.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
-                </select>
-                <label htmlFor="availability-filter" className="sr-only">Filter by availability</label>
-                <select id="availability-filter" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="rounded-sm border border-light-outline-variant bg-light-surface px-3 py-2 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-0">
-                  <option value="active">Active</option>
-                  <option value="archived">Archived</option>
-                  <option value="all">All availability</option>
-                </select>
-              </div>
+          <section className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div role="tablist" aria-label="Filter silhouettes by collection" className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              {filters.map((item) => (
+                <button key={item.value} type="button" role="tab" aria-selected={filter === item.value} onClick={() => setFilter(item.value)} className={`pb-1 font-label text-label-sm uppercase tracking-widest transition-colors ${filter === item.value ? 'border-b border-accent text-light-primary' : 'border-b border-transparent text-light-on-surface-variant hover:text-light-primary'}`}>
+                  {item.label}
+                </button>
+              ))}
             </div>
-            <span className="font-body text-body-sm text-light-on-surface-variant">{visibleProducts.length} silhouettes</span>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <label htmlFor="catalog-search" className="sr-only">Search silhouettes or SKU</label>
+              <input id="catalog-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search silhouette or SKU..." className="w-full rounded-sm border border-light-outline-variant bg-light-surface px-4 py-2 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-0 sm:w-60" />
+              <label htmlFor="stock-filter" className="sr-only">Filter by stock level</label>
+              <select id="stock-filter" value={stockFilter} onChange={(event) => setStockFilter(event.target.value)} className="rounded-sm border border-light-outline-variant bg-light-surface px-3 py-2 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-0">
+                {stockFilters.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+              </select>
+              <label htmlFor="availability-filter" className="sr-only">Filter by availability</label>
+              <select id="availability-filter" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="rounded-sm border border-light-outline-variant bg-light-surface px-3 py-2 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-0">
+                <option value="active">Active</option>
+                <option value="archived">Archived</option>
+                <option value="all">All availability</option>
+              </select>
+            </div>
           </section>
 
-          <section id="catalog-table" className="overflow-hidden rounded-sm border border-light-outline-variant bg-ivory">
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-240 border-collapse text-left">
-                <thead>
-                  <tr className="border-b border-light-outline-variant bg-light-surface-container-low font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">
-                    <th className="px-5 py-3.5 font-medium sm:px-6">Silhouette</th>
-                    <th className="px-5 py-3.5 font-medium sm:px-6">SKU</th>
-                    <th className="px-5 py-3.5 font-medium sm:px-6">Capsule</th>
-                    <th className="px-5 py-3.5 font-medium sm:px-6">Price</th>
-                    <th className="px-5 py-3.5 font-medium sm:px-6">Stock</th>
-                    <th className="px-5 py-3.5 font-medium sm:px-6">Availability</th>
-                    <th className="px-5 py-3.5 text-right font-medium sm:px-6">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-light-outline-variant font-body text-body-md">
-                  {visibleProducts.map((product) => (
-                    <tr key={product.id} className="transition-colors hover:bg-light-surface">
-                      <td className="px-5 py-4 sm:px-6">
-                        <div className="flex min-w-56 items-center gap-3">
-                          <img src={product.image} alt="" className="h-14 w-11 rounded-sm object-cover" />
-                          <div className="flex min-w-0 flex-col">
-                            <span className="truncate font-headline text-title-lg text-light-on-surface">{product.name}</span>
-                            <span className="text-body-sm text-light-on-surface-variant">{product.material}</span>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="whitespace-nowrap px-5 py-4 font-mono text-mono-sm text-light-on-surface sm:px-6">{product.sku}</td>
-                      <td className="whitespace-nowrap px-5 py-4 text-light-on-surface-variant sm:px-6">{product.capsule}</td>
-                      <td className="whitespace-nowrap px-5 py-4 tabular-nums text-light-primary sm:px-6">{formatPrice(product.price)}</td>
-                      <td className="px-5 py-4 sm:px-6">
-                        {(() => {
-                          const draft = getStockDraft(product);
-                          const dirty = draft !== (product.stock === null ? '' : String(product.stock));
-                          const [stateLabel, stateColor] = stockStateStyles[getStockState(product.stock, summary.lowStockThreshold)];
-                          return (
-                            <div className="flex flex-col gap-1">
-                              <div className="flex items-center gap-3">
-                                <label className="sr-only" htmlFor={`stock-${product.id}`}>Stock for {product.name}</label>
-                                <input
-                                  id={`stock-${product.id}`}
-                                  type="number"
-                                  min="0"
-                                  step="1"
-                                  inputMode="numeric"
-                                  placeholder="—"
-                                  value={draft}
-                                  onChange={(event) => setStockDrafts((current) => ({ ...current, [product.id]: event.target.value }))}
-                                  onKeyDown={(event) => { if (event.key === 'Enter') saveStock(product); }}
-                                  className="w-20 rounded-sm border border-light-outline-variant bg-light-surface px-3 py-1.5 font-body text-body-md tabular-nums text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-0"
-                                />
-                                {dirty && (
-                                  <button type="button" disabled={busyStockId === product.id} onClick={() => saveStock(product)} className="border-b border-accent pb-0.5 font-label text-label-sm uppercase tracking-widest text-light-primary hover:opacity-80 disabled:opacity-50">
-                                    {busyStockId === product.id ? 'Saving' : 'Save'}
-                                  </button>
-                                )}
-                              </div>
-                              <span className={`font-label text-label-sm uppercase tracking-wide ${stateColor}`}>{stateLabel}</span>
-                            </div>
-                          );
-                        })()}
-                      </td>
-                      <td className="px-5 py-4 sm:px-6">
-                        <span className={`inline-flex whitespace-nowrap rounded-sm px-2.5 py-1 font-label text-label-sm uppercase tracking-wide ${product.active ? 'bg-sage-green text-light-primary' : 'bg-light-surface-container text-light-on-surface-variant'}`}>
-                          {product.active ? 'Active' : 'Archived'}
+          <section aria-label="Silhouettes" className="overflow-hidden rounded-sm border border-light-outline-variant bg-ivory">
+            <div className={`hidden items-center gap-6 border-b border-light-outline-variant bg-light-surface-container-low px-6 py-3.5 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant ${rowGrid}`}>
+              <span>Silhouette</span>
+              <span>Price</span>
+              <span>Stock</span>
+              <span className="text-right">Actions</span>
+            </div>
+            <ul className="divide-y divide-light-outline-variant font-body text-body-md">
+              {visibleProducts.map((product) => {
+                const draft = getStockDraft(product);
+                const dirty = draft !== (product.stock === null ? '' : String(product.stock));
+                const [stateLabel, stateColor] = stockStateStyles[getStockState(product.stock, summary.lowStockThreshold)];
+                return (
+                  <li key={product.id} className={`grid gap-x-6 gap-y-3 px-5 py-4 transition-colors hover:bg-light-surface sm:px-6 md:items-center ${rowGrid}`}>
+                    <div className="flex min-w-0 items-center gap-3">
+                      {product.image
+                        ? <img src={product.image} alt="" className="h-14 w-11 shrink-0 rounded-sm object-cover" />
+                        : <span className="h-14 w-11 shrink-0 rounded-sm bg-light-surface-container" aria-hidden="true" />}
+                      <div className="flex min-w-0 flex-col">
+                        <span className="flex items-center gap-2">
+                          <span className="truncate font-headline text-title-lg text-light-on-surface">{product.name}</span>
+                          {!product.active && <span className="shrink-0 rounded-sm bg-light-surface-container px-2 py-0.5 font-label text-label-sm uppercase tracking-wide text-light-on-surface-variant">Archived</span>}
                         </span>
-                      </td>
-                      <td className="px-5 py-4 text-right sm:px-6">
-                        <div className="inline-flex items-center gap-4 font-label text-label-sm uppercase tracking-widest">
-                          <Link to={`/admin/products/${product.id}/edit`} className="border-b border-accent pb-0.5 text-light-primary hover:opacity-80">Edit</Link>
-                          <button type="button" disabled={busyProductId === product.id} onClick={() => toggleArchive(product)} className="text-light-on-surface-variant hover:text-light-primary disabled:opacity-50">
-                            {busyProductId === product.id ? 'Saving' : product.active ? 'Archive' : 'Restore'}
+                        <span className="truncate text-body-sm text-light-on-surface-variant"><span className="font-mono text-mono-sm">{product.sku}</span> · {product.capsule}</span>
+                      </div>
+                    </div>
+                    <span className="whitespace-nowrap tabular-nums text-light-primary">{formatPrice(product.price)}</span>
+                    <div className="flex flex-col gap-1">
+                      <div className="flex items-center gap-3">
+                        <label className="sr-only" htmlFor={`stock-${product.id}`}>Stock for {product.name}</label>
+                        <input
+                          id={`stock-${product.id}`}
+                          type="number"
+                          min="0"
+                          step="1"
+                          inputMode="numeric"
+                          placeholder="—"
+                          value={draft}
+                          onChange={(event) => setStockDrafts((current) => ({ ...current, [product.id]: event.target.value }))}
+                          onKeyDown={(event) => { if (event.key === 'Enter') saveStock(product); }}
+                          className="w-20 rounded-sm border border-light-outline-variant bg-light-surface px-3 py-1.5 font-body text-body-md tabular-nums text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-0"
+                        />
+                        {dirty && (
+                          <button type="button" disabled={busyStockId === product.id} onClick={() => saveStock(product)} className="border-b border-accent pb-0.5 font-label text-label-sm uppercase tracking-widest text-light-primary hover:opacity-80 disabled:opacity-50">
+                            {busyStockId === product.id ? 'Saving' : 'Save'}
                           </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                  {!loading && visibleProducts.length === 0 && (
-                    <tr><td colSpan="7" className="px-6 py-12 text-center font-body text-body-md text-light-on-surface-variant">No silhouettes match these filters.</td></tr>
-                  )}
-                  {loading && (
-                    <tr><td colSpan="7" className="px-6 py-12 text-center font-body text-body-md text-light-on-surface-variant">Loading atelier catalog...</td></tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
+                        )}
+                      </div>
+                      <span className={`font-label text-label-sm uppercase tracking-wide ${stateColor}`}>{stateLabel}</span>
+                    </div>
+                    <div className="flex items-center gap-4 font-label text-label-sm uppercase tracking-widest md:justify-end">
+                      <Link to={`/admin/products/${product.id}/edit`} className="border-b border-accent pb-0.5 text-light-primary hover:opacity-80">Edit</Link>
+                      <button type="button" disabled={busyProductId === product.id} onClick={() => toggleArchive(product)} className="text-light-on-surface-variant hover:text-light-primary disabled:opacity-50">
+                        {busyProductId === product.id ? 'Saving' : product.active ? 'Archive' : 'Restore'}
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
+              {loading && <li className="px-6 py-12 text-center text-light-on-surface-variant">Loading atelier catalog...</li>}
+              {!loading && visibleProducts.length === 0 && <li className="px-6 py-12 text-center text-light-on-surface-variant">No silhouettes match these filters.</li>}
+            </ul>
           </section>
         </main>
       </div>
