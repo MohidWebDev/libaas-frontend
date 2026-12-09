@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
 import Header from '../components/Header';
@@ -28,6 +28,34 @@ function ProductListing() {
   const [filter, setFilter] = useState('all');
   const [sort, setSort] = useState('featured');
   const [loaded, setLoaded] = useState(false);
+  const tabsRef = useRef(null);
+  const underlineRef = useRef(null);
+  const underlineReady = useRef(false);
+
+  // Slide the underline to the selected category instead of jumping.
+  useLayoutEffect(() => {
+    const tabs = tabsRef.current;
+    const line = underlineRef.current;
+    if (!tabs || !line) return undefined;
+
+    function place(animate) {
+      const active = tabs.querySelector('[aria-selected="true"]');
+      if (!active) return;
+      line.style.transition = animate && underlineReady.current
+        ? 'left 400ms cubic-bezier(0.4, 0, 0.2, 1), top 400ms cubic-bezier(0.4, 0, 0.2, 1), width 400ms cubic-bezier(0.4, 0, 0.2, 1)'
+        : 'none';
+      line.style.left = `${active.offsetLeft}px`;
+      line.style.top = `${active.offsetTop + active.offsetHeight - 1}px`;
+      line.style.width = `${active.offsetWidth}px`;
+      line.style.opacity = '1';
+      underlineReady.current = true;
+    }
+
+    place(true);
+    const onResize = () => place(false);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [filter]);
 
   useEffect(() => {
     api.get('/products')
@@ -68,12 +96,13 @@ function ProductListing() {
 
         <section aria-label="Filter and sort silhouettes" className="border-y border-light-outline-variant bg-light-surface">
           <div className="mx-auto flex max-w-7xl flex-col justify-between gap-4 px-6 py-4 md:flex-row md:items-center lg:px-page-margin">
-            <div role="tablist" aria-label="Collection categories" className="flex flex-wrap items-center gap-6 lg:gap-8">
+            <div ref={tabsRef} role="tablist" aria-label="Collection categories" className="relative flex flex-wrap items-center gap-6 lg:gap-8">
               {filters.map((item) => (
-                <button key={item.value} type="button" role="tab" aria-selected={filter === item.value} onClick={() => setFilter(item.value)} className={`pb-1 font-label text-label-sm uppercase tracking-widest transition-colors duration-state-change ${filter === item.value ? 'border-b border-accent text-light-primary' : 'text-light-on-surface-variant hover:text-light-primary'}`}>
+                <button key={item.value} type="button" role="tab" aria-selected={filter === item.value} onClick={() => setFilter(item.value)} className={`pb-1 font-label text-label-sm uppercase tracking-widest transition-colors duration-state-change ${filter === item.value ? 'text-light-primary' : 'text-light-on-surface-variant hover:text-light-primary'}`}>
                   {item.label}
                 </button>
               ))}
+              <span ref={underlineRef} aria-hidden="true" className="pointer-events-none absolute h-px bg-accent opacity-0"></span>
             </div>
             <div className="flex items-center justify-between gap-6 md:justify-end">
               <span className="font-body text-body-md tabular-nums text-light-on-surface-variant">{visibleProducts.length} Silhouettes</span>
