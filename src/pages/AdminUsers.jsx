@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { clearAuth, getStoredUser } from '../services/auth';
 import api from '../services/api';
+import { AdminMobileNav, AdminSidebar } from '../components/AdminNav';
 
 const roleFilters = [
   { value: 'all', label: 'All Users' },
@@ -154,23 +155,7 @@ function AdminUsers() {
 
   return (
     <div className="flex min-h-screen bg-light-surface text-light-on-surface antialiased">
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col justify-between border-r border-light-outline-variant bg-light-surface-container-low lg:flex">
-        <div>
-          <div className="flex h-20 items-center gap-2.5 border-b border-light-outline-variant px-6">
-            <svg className="h-4 w-4 shrink-0 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" /></svg>
-            <Link to="/" className="font-headline text-headline-md uppercase tracking-widest">Libaas</Link>
-          </div>
-          <nav aria-label="Admin navigation" className="flex flex-col gap-1 p-4">
-            <span className="px-3 py-2 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">Atelier Admin</span>
-            <Link to="/admin" className="flex items-center gap-3 rounded-sm px-3 py-2.5 font-body text-body-md text-light-on-surface-variant transition-colors hover:bg-light-surface hover:text-light-primary"><span className="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>Overview</Link>
-            <Link to="/admin/orders" className="flex items-center gap-3 rounded-sm px-3 py-2.5 font-body text-body-md text-light-on-surface-variant transition-colors hover:bg-light-surface hover:text-light-primary"><span className="material-symbols-outlined text-title-lg" aria-hidden="true">receipt_long</span>Orders</Link>
-            <Link to="/admin/products" className="flex items-center gap-3 rounded-sm px-3 py-2.5 font-body text-body-md text-light-on-surface-variant transition-colors hover:bg-light-surface hover:text-light-primary"><span className="material-symbols-outlined text-title-lg" aria-hidden="true">checkroom</span>Silhouettes</Link>
-            <Link to="/admin#stock-watch" className="flex items-center gap-3 rounded-sm px-3 py-2.5 font-body text-body-md text-light-on-surface-variant transition-colors hover:bg-light-surface hover:text-light-primary"><span className="material-symbols-outlined text-title-lg" aria-hidden="true">inventory_2</span>Atelier Stock</Link>
-            <Link to="/admin/users" aria-current="page" className="flex items-center gap-3 rounded-sm border-l-2 border-accent bg-sage-green px-3 py-2.5 font-body text-body-md text-light-primary"><span className="material-symbols-outlined text-title-lg" aria-hidden="true">group</span>Clients</Link>
-          </nav>
-        </div>
-        <div className="border-t border-light-outline-variant p-4"><Link to="/" className="flex items-center gap-2.5 rounded-sm px-3 py-2.5 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant transition-colors hover:text-light-primary"><span className="material-symbols-outlined text-body-lg" aria-hidden="true">open_in_new</span>View Storefront</Link></div>
-      </aside>
+      <AdminSidebar active="users" />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex h-20 items-center justify-between gap-4 border-b border-light-outline-variant bg-light-surface px-5 sm:px-8 lg:px-10">
@@ -179,17 +164,12 @@ function AdminUsers() {
             <div className="hidden flex-col sm:flex"><span className="font-label text-label-sm uppercase tracking-widest text-light-primary">Clientele &amp; Atelier Team</span><span className="font-body text-body-md text-light-on-surface-variant">Manage user accounts</span></div>
           </div>
           <div className="flex items-center gap-3 sm:gap-5">
-            <div className="hidden flex-col items-end sm:flex"><span className="font-body text-body-md font-medium">{admin?.name || 'Atelier Admin'}</span><span className="font-body text-body-sm text-light-on-surface-variant">Administrator</span></div>
+            <div className="hidden flex-col items-end sm:flex"><Link to="/admin/profile" className="font-body text-body-md font-medium hover:text-light-primary">{admin?.name || 'Atelier Admin'}</Link><span className="font-body text-body-sm text-light-on-surface-variant">Administrator</span></div>
             <button type="button" onClick={signOut} className="border-b border-accent pb-0.5 font-label text-label-sm uppercase tracking-widest text-light-primary">Sign Out</button>
           </div>
         </header>
 
-        <nav aria-label="Admin sections" className="flex gap-5 overflow-x-auto border-b border-light-outline-variant bg-light-surface-container-low px-5 py-3 lg:hidden">
-          <Link to="/admin" className="shrink-0 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">Overview</Link>
-          <Link to="/admin/orders" className="shrink-0 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">Orders</Link>
-          <Link to="/admin/products" className="shrink-0 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">Silhouettes</Link>
-          <Link to="/admin/users" aria-current="page" className="shrink-0 font-label text-label-sm uppercase tracking-widest text-light-primary">Clients</Link>
-        </nav>
+        <AdminMobileNav active="users" />
 
         <main className="flex flex-1 flex-col gap-8 px-5 py-8 sm:px-8 lg:gap-10 lg:px-10 lg:py-10">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">

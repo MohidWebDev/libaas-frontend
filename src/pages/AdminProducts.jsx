@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { clearAuth, getStoredUser } from '../services/auth';
 import api from '../services/api';
+import { AdminMobileNav, AdminSidebar } from '../components/AdminNav';
 
 const filters = [
   { value: 'all', label: 'All Pieces' },
@@ -15,10 +16,10 @@ function formatPrice(price) {
   return `PKR ${Number(price || 0).toLocaleString('en-PK')}`;
 }
 
-function getStockLabel(stock) {
+function getStockLabel(stock, threshold = 5) {
   if (stock === null) return 'Not tracked';
   if (stock === 0) return 'Out of stock';
-  if (stock <= 5) return `${stock} · Low stock`;
+  if (stock <= threshold) return `${stock} · Low stock`;
   return `${stock} · In stock`;
 }
 
@@ -26,7 +27,7 @@ function AdminProducts() {
   const navigate = useNavigate();
   const admin = getStoredUser();
   const [products, setProducts] = useState([]);
-  const [summary, setSummary] = useState({ active: 0, lowStock: 0, untracked: 0, capsules: 0 });
+  const [summary, setSummary] = useState({ active: 0, lowStock: 0, untracked: 0, capsules: 0, lowStockThreshold: 5 });
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState('');
   const [notice, setNotice] = useState('');
@@ -43,7 +44,7 @@ function AdminProducts() {
       .then(({ data }) => {
         if (!active) return;
         setProducts(data.products || []);
-        setSummary(data.summary || { active: 0, lowStock: 0, untracked: 0, capsules: 0 });
+        setSummary(data.summary || { active: 0, lowStock: 0, untracked: 0, capsules: 0, lowStockThreshold: 5 });
         setErrorMessage('');
       })
       .catch((error) => {
@@ -117,45 +118,7 @@ function AdminProducts() {
 
   return (
     <div className="flex min-h-screen bg-light-surface text-light-on-surface antialiased">
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col justify-between border-r border-light-outline-variant bg-light-surface-container-low lg:flex">
-        <div>
-          <div className="flex h-20 items-center gap-2.5 border-b border-light-outline-variant px-6">
-            <svg className="h-4 w-4 shrink-0 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
-              <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" />
-            </svg>
-            <Link to="/" className="font-headline text-headline-md uppercase tracking-widest">Libaas</Link>
-          </div>
-          <nav aria-label="Admin navigation" className="flex flex-col gap-1 p-4">
-            <span className="px-3 py-2 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">Atelier Admin</span>
-            <Link to="/admin" className="flex items-center gap-3 rounded-sm px-3 py-2.5 font-body text-body-md text-light-on-surface-variant transition-colors hover:bg-light-surface hover:text-light-primary">
-              <span className="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>
-              <span>Overview</span>
-            </Link>
-            <Link to="/admin/orders" className="flex items-center gap-3 rounded-sm px-3 py-2.5 font-body text-body-md text-light-on-surface-variant transition-colors hover:bg-light-surface hover:text-light-primary">
-              <span className="material-symbols-outlined text-title-lg" aria-hidden="true">receipt_long</span>
-              <span>Orders</span>
-            </Link>
-            <Link to="/admin/products" aria-current="page" className="flex items-center gap-3 rounded-sm border-l-2 border-accent bg-sage-green px-3 py-2.5 font-body text-body-md text-light-primary">
-              <span className="material-symbols-outlined text-title-lg" aria-hidden="true">checkroom</span>
-              <span>Silhouettes</span>
-            </Link>
-            <Link to="/admin/users" className="flex items-center gap-3 rounded-sm px-3 py-2.5 font-body text-body-md text-light-on-surface-variant transition-colors hover:bg-light-surface hover:text-light-primary">
-              <span className="material-symbols-outlined text-title-lg" aria-hidden="true">group</span>
-              <span>Clients</span>
-            </Link>
-            <Link to="/admin#stock-watch" className="flex items-center gap-3 rounded-sm px-3 py-2.5 font-body text-body-md text-light-on-surface-variant transition-colors hover:bg-light-surface hover:text-light-primary">
-              <span className="material-symbols-outlined text-title-lg" aria-hidden="true">inventory_2</span>
-              <span>Atelier Stock</span>
-            </Link>
-          </nav>
-        </div>
-        <div className="border-t border-light-outline-variant p-4">
-          <Link to="/" className="flex items-center gap-2.5 rounded-sm px-3 py-2.5 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant transition-colors hover:text-light-primary">
-            <span className="material-symbols-outlined text-body-lg" aria-hidden="true">open_in_new</span>
-            <span>View Storefront</span>
-          </Link>
-        </div>
-      </aside>
+      <AdminSidebar active="products" />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex h-20 items-center justify-between gap-4 border-b border-light-outline-variant bg-light-surface px-5 sm:px-8 lg:px-10">
@@ -168,20 +131,14 @@ function AdminProducts() {
           </div>
           <div className="flex items-center gap-3 sm:gap-5">
             <div className="hidden flex-col items-end sm:flex">
-              <span className="font-body text-body-md font-medium text-light-on-surface">{admin?.name || 'Atelier Admin'}</span>
+              <Link to="/admin/profile" className="font-body text-body-md font-medium text-light-on-surface hover:text-light-primary">{admin?.name || 'Atelier Admin'}</Link>
               <span className="font-body text-body-sm text-light-on-surface-variant">Administrator</span>
             </div>
             <button type="button" onClick={signOut} className="border-b border-accent pb-0.5 font-label text-label-sm uppercase tracking-widest text-light-primary">Sign Out</button>
           </div>
         </header>
 
-        <nav aria-label="Admin sections" className="flex gap-5 overflow-x-auto border-b border-light-outline-variant bg-light-surface-container-low px-5 py-3 lg:hidden">
-          <Link to="/admin" className="shrink-0 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">Overview</Link>
-          <Link to="/admin/orders" className="shrink-0 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">Orders</Link>
-          <Link to="/admin/products" aria-current="page" className="shrink-0 font-label text-label-sm uppercase tracking-widest text-light-primary">Silhouettes</Link>
-          <Link to="/admin/users" className="shrink-0 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">Clients</Link>
-          <Link to="/collections" className="shrink-0 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">View Catalog</Link>
-        </nav>
+        <AdminMobileNav active="products" />
 
         <main className="flex flex-1 flex-col gap-8 px-5 py-8 sm:px-8 lg:gap-10 lg:px-10 lg:py-10">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -268,7 +225,7 @@ function AdminProducts() {
                       <td className="whitespace-nowrap px-5 py-4 font-mono text-mono-sm text-light-on-surface sm:px-6">{product.sku}</td>
                       <td className="whitespace-nowrap px-5 py-4 text-light-on-surface-variant sm:px-6">{product.capsule}</td>
                       <td className="whitespace-nowrap px-5 py-4 tabular-nums text-light-primary sm:px-6">{formatPrice(product.price)}</td>
-                      <td className={`whitespace-nowrap px-5 py-4 sm:px-6 ${product.stock !== null && product.stock <= 5 ? 'text-light-error' : 'text-light-on-surface-variant'}`}>{getStockLabel(product.stock)}</td>
+                      <td className={`whitespace-nowrap px-5 py-4 sm:px-6 ${product.stock !== null && product.stock <= summary.lowStockThreshold ? 'text-light-error' : 'text-light-on-surface-variant'}`}>{getStockLabel(product.stock, summary.lowStockThreshold)}</td>
                       <td className="px-5 py-4 sm:px-6">
                         <span className={`inline-flex whitespace-nowrap rounded-sm px-2.5 py-1 font-label text-label-sm uppercase tracking-wide ${product.active ? 'bg-sage-green text-light-primary' : 'bg-light-surface-container text-light-on-surface-variant'}`}>
                           {product.active ? 'Active' : 'Archived'}

@@ -2,15 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { clearAuth, getStoredUser } from '../services/auth';
 import api from '../services/api';
-
-const navigation = [
-  { label: 'Overview', href: '#overview', icon: 'dashboard' },
-  { label: 'Orders', href: '/admin/orders', icon: 'receipt_long' },
-  { label: 'Silhouettes', href: '/admin/products', icon: 'checkroom' },
-  { label: 'Sales Breakdown', href: '#sales-breakdown', icon: 'palette' },
-  { label: 'Atelier Stock', href: '#stock-watch', icon: 'inventory_2' },
-  { label: 'Clients', href: '/admin/users', icon: 'group' },
-];
+import { AdminMobileNav, AdminSidebar } from '../components/AdminNav';
 
 const metricStyles = [
   { background: 'bg-sage-green', text: 'text-light-on-surface-variant', value: 'text-light-on-surface', detail: 'text-light-primary' },
@@ -127,40 +119,7 @@ function AdminDashboard() {
 
   return (
     <div className="flex min-h-screen bg-light-surface text-light-on-surface antialiased">
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col justify-between border-r border-light-outline-variant bg-light-surface-container-low lg:flex">
-        <div>
-          <div className="flex h-20 items-center gap-2.5 border-b border-light-outline-variant px-6">
-            <svg className="h-4 w-4 shrink-0 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
-              <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" />
-            </svg>
-            <Link to="/" className="font-headline text-headline-md uppercase tracking-widest">Libaas</Link>
-          </div>
-          <nav aria-label="Admin navigation" className="flex flex-col gap-1 p-4">
-            <span className="px-3 py-2 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">Atelier Admin</span>
-            {navigation.map((item, index) => (
-              item.href.startsWith('/')
-                ? (
-                    <Link key={item.label} to={item.href} className="flex items-center gap-3 rounded-sm px-3 py-2.5 font-body text-body-md text-light-on-surface-variant transition-colors hover:bg-light-surface hover:text-light-primary">
-                      <span className="material-symbols-outlined text-title-lg" aria-hidden="true">{item.icon}</span>
-                      <span>{item.label}</span>
-                    </Link>
-                  )
-                : (
-                    <a key={item.label} href={item.href} aria-current={index === 0 ? 'page' : undefined} className={`flex items-center gap-3 rounded-sm px-3 py-2.5 font-body text-body-md transition-colors ${index === 0 ? 'border-l-2 border-accent bg-sage-green text-light-primary' : 'text-light-on-surface-variant hover:bg-light-surface hover:text-light-primary'}`}>
-                      <span className="material-symbols-outlined text-title-lg" aria-hidden="true">{item.icon}</span>
-                      <span>{item.label}</span>
-                    </a>
-                  )
-            ))}
-          </nav>
-        </div>
-        <div className="border-t border-light-outline-variant p-4">
-          <Link to="/" className="flex items-center gap-2.5 rounded-sm px-3 py-2.5 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant transition-colors hover:text-light-primary">
-            <span className="material-symbols-outlined text-body-lg" aria-hidden="true">open_in_new</span>
-            <span>View Storefront</span>
-          </Link>
-        </div>
-      </aside>
+      <AdminSidebar active="overview" />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex h-20 items-center justify-between gap-4 border-b border-light-outline-variant bg-light-surface px-5 sm:px-8 lg:px-10">
@@ -173,7 +132,7 @@ function AdminDashboard() {
           </div>
           <div className="flex items-center gap-3 sm:gap-5">
             <div className="hidden flex-col items-end sm:flex">
-              <span className="font-body text-body-md font-medium text-light-on-surface">{admin?.name || 'Atelier Admin'}</span>
+              <Link to="/admin/profile" className="font-body text-body-md font-medium text-light-on-surface hover:text-light-primary">{admin?.name || 'Atelier Admin'}</Link>
               <span className="font-body text-body-sm text-light-on-surface-variant">Administrator</span>
             </div>
             <Link to="/collections" className="inline-flex items-center gap-2 rounded-sm bg-light-primary px-4 py-2.5 font-label text-label-sm uppercase tracking-widest text-light-on-primary transition-colors hover:bg-light-primary-container sm:px-5">
@@ -185,13 +144,7 @@ function AdminDashboard() {
           </div>
         </header>
 
-        <nav aria-label="Admin sections" className="flex gap-5 overflow-x-auto border-b border-light-outline-variant bg-light-surface-container-low px-5 py-3 lg:hidden">
-          {navigation.map((item) => (
-            item.href.startsWith('/')
-              ? <Link key={item.label} to={item.href} className="shrink-0 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">{item.label}</Link>
-              : <a key={item.label} href={item.href} className="shrink-0 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">{item.label}</a>
-          ))}
-        </nav>
+        <AdminMobileNav active="overview" />
 
         <main id="overview" className="flex flex-1 flex-col gap-8 px-5 py-8 sm:px-8 lg:gap-10 lg:px-10 lg:py-10">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">

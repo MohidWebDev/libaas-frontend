@@ -18,6 +18,9 @@ import AdminProducts from './pages/AdminProducts';
 import AdminProductForm from './pages/AdminProductForm';
 import AdminOrders from './pages/AdminOrders';
 import AdminUsers from './pages/AdminUsers';
+import AdminInventory from './pages/AdminInventory';
+import AdminSettings from './pages/AdminSettings';
+import AdminProfile from './pages/AdminProfile';
 
 function App() {
   return (
@@ -40,6 +43,9 @@ function App() {
           <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/admin/orders" element={<AdminOrders />} />
           <Route path="/admin/users" element={<AdminUsers />} />
+          <Route path="/admin/inventory" element={<AdminInventory />} />
+          <Route path="/admin/settings" element={<AdminSettings />} />
+          <Route path="/admin/profile" element={<AdminProfile />} />
           <Route path="/admin/products" element={<AdminProducts />} />
           <Route path="/admin/products/new" element={<AdminProductForm key="new-product" />} />
           <Route path="/admin/products/:productId/edit" element={<AdminProductForm key="edit-product" />} />
