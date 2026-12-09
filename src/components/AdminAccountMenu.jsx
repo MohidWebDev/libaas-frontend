@@ -92,7 +92,7 @@ function AdminAccountMenu({ admin, onSignOut }) {
               <span className="block font-label text-label-sm font-semibold uppercase tracking-widest">My Profile</span>
               <span className="mt-1 block font-body text-body-sm text-light-on-surface-variant">Edit your details and password</span>
             </span>
-            <span className="material-symbols-outlined text-body-md text-light-on-surface-variant" aria-hidden="true">arrow_forward</span>
+            <span className="material-symbols-outlined text-body-md text-light-on-surface-variant arrow-fwd" aria-hidden="true">arrow_forward</span>
           </Link>
           <Link
             to="/collections"
@@ -106,7 +106,7 @@ function AdminAccountMenu({ admin, onSignOut }) {
               <span className="block font-label text-label-sm font-semibold uppercase tracking-widest">View Catalog</span>
               <span className="mt-1 block font-body text-body-sm text-light-on-surface-variant">Browse the Libaas storefront</span>
             </span>
-            <span className="material-symbols-outlined text-body-md text-light-on-surface-variant" aria-hidden="true">arrow_forward</span>
+            <span className="material-symbols-outlined text-body-md text-light-on-surface-variant arrow-fwd" aria-hidden="true">arrow_forward</span>
           </Link>
           <div className="my-2 border-t border-light-outline-variant" />
           <button

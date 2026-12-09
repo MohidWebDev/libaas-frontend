@@ -22,9 +22,9 @@ function Atelier({ image }) {
             <p className="max-w-prose font-body text-body-lg text-pretty text-light-on-surface-variant">
               Every Libaas piece begins on a wooden adda frame, where master artisans trace floral jaali, fine zardozi, and shadow-work chikankari onto breathable natural weaves.
             </p>
-            <Link to="/collections" className="inline-flex items-center gap-2.5 rounded-sm bg-light-primary px-7 py-3.5 font-label text-label-lg uppercase tracking-widest text-light-on-primary transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+            <Link to="/collections" className="arrow-link inline-flex items-center gap-2.5 rounded-sm bg-light-primary px-7 py-3.5 font-label text-label-lg uppercase tracking-widest text-light-on-primary transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
               <span>Shop the Collection</span>
-              <span className="material-symbols-outlined text-body-lg" aria-hidden="true">arrow_forward</span>
+              <span className="material-symbols-outlined text-body-lg arrow-fwd" aria-hidden="true">arrow_forward</span>
             </Link>
           </div>
         </div>

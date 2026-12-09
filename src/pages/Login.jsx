@@ -36,8 +36,8 @@ function Login() {
       <header className="border-b border-light-outline-variant bg-light-surface">
         <div className="mx-auto grid h-20 max-w-7xl grid-cols-3 items-center px-6 lg:px-page-margin">
           <div className="flex items-center">
-            <Link to="/" className="inline-flex items-center gap-2 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant transition-colors duration-state-change hover:text-light-primary">
-              <span className="material-symbols-outlined text-body-lg" aria-hidden="true">arrow_back</span>
+            <Link to="/" className="arrow-link inline-flex items-center gap-2 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant transition-colors duration-state-change hover:text-light-primary">
+              <span className="material-symbols-outlined text-body-lg arrow-bwd" aria-hidden="true">arrow_back</span>
               <span className="hidden sm:inline">Storefront</span>
             </Link>
           </div>

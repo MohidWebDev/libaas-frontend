@@ -21,7 +21,7 @@ function Collections({ collections }) {
 
       <div className="grid grid-cols-1 items-stretch gap-8 md:grid-cols-3">
         {collections.map((collection) => (
-          <article key={collection.title} className={`${collection.background} flex h-full flex-col justify-between gap-6 rounded-sm p-6`}>
+          <article key={collection.title} className={`lift ${collection.background} flex h-full flex-col justify-between gap-6 rounded-sm p-6`}>
             <div className="flex flex-col gap-5">
               <div className="aspect-[3/4] overflow-hidden rounded-sm bg-ivory">
                 <img src={collection.image} alt={collection.alt} className="h-full w-full object-cover" />
@@ -33,9 +33,9 @@ function Collections({ collections }) {
               </header>
             </div>
             <footer>
-              <Link to="/collections" className={`inline-flex items-center gap-2 border-b border-accent pb-1 font-label text-label-lg uppercase tracking-widest transition-opacity duration-state-change hover:opacity-80 ${cardTextColors[collection.theme]}`}>
+              <Link to="/collections" className={`arrow-link inline-flex items-center gap-2 border-b border-accent pb-1 font-label text-label-lg uppercase tracking-widest transition-opacity duration-state-change hover:opacity-80 ${cardTextColors[collection.theme]}`}>
                 <span>Discover Edit</span>
-                <span className="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+                <span className="material-symbols-outlined text-body-md arrow-fwd" aria-hidden="true">arrow_forward</span>
               </Link>
             </footer>
           </article>

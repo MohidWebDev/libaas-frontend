@@ -122,8 +122,8 @@ function OrderDetail() {
             <section className="mx-auto max-w-6xl px-6 pb-8 pt-10 lg:px-page-margin">
               <div className="flex flex-col justify-between gap-6 border-b border-light-outline-variant pb-8 md:flex-row md:items-end">
                 <div className="flex flex-col gap-3">
-                  <Link to="/my-orders" className="inline-flex items-center gap-2 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant transition-colors hover:text-light-primary">
-                    <span className="material-symbols-outlined text-body-md" aria-hidden="true">arrow_back</span>
+                  <Link to="/my-orders" className="arrow-link inline-flex items-center gap-2 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant transition-colors hover:text-light-primary">
+                    <span className="material-symbols-outlined text-body-md arrow-bwd" aria-hidden="true">arrow_back</span>
                     <span>Back to My Orders</span>
                   </Link>
                   <div className="flex items-center gap-3 pt-1">

@@ -225,8 +225,8 @@ function ProductDetail() {
               <span className="font-label text-label-sm uppercase tracking-widest text-light-primary">Companion Pieces</span>
               <h2 className="font-headline text-headline-lg-mobile text-balance text-light-on-surface lg:text-headline-lg">You May Also Like</h2>
             </div>
-            <Link to="/collections" className="inline-flex items-center gap-2 border-b border-accent pb-1 font-label text-label-lg uppercase tracking-widest text-light-primary transition-opacity hover:opacity-80">
-              <span>View All</span><span className="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+            <Link to="/collections" className="arrow-link inline-flex items-center gap-2 border-b border-accent pb-1 font-label text-label-lg uppercase tracking-widest text-light-primary transition-opacity hover:opacity-80">
+              <span>View All</span><span className="material-symbols-outlined text-body-md arrow-fwd" aria-hidden="true">arrow_forward</span>
             </Link>
           </div>
           <div className="grid grid-cols-1 items-stretch gap-8 sm:grid-cols-2 lg:grid-cols-4">

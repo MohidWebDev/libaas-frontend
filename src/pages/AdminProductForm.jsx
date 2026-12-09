@@ -263,7 +263,7 @@ function AdminProductForm() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex h-20 items-center justify-between gap-4 border-b border-light-outline-variant bg-light-surface px-5 sm:px-8 lg:px-10">
-          <Link to="/admin/products" className="inline-flex items-center gap-2 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant hover:text-light-primary"><span className="material-symbols-outlined text-body-lg" aria-hidden="true">arrow_back</span><span className="hidden sm:inline">Back to Silhouettes</span></Link>
+          <Link to="/admin/products" className="arrow-link inline-flex items-center gap-2 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant hover:text-light-primary"><span className="material-symbols-outlined text-body-lg arrow-bwd" aria-hidden="true">arrow_back</span><span className="hidden sm:inline">Back to Silhouettes</span></Link>
           <div className="flex items-center gap-4">
             <AdminAccountMenu admin={admin} onSignOut={signOut} />
           </div>

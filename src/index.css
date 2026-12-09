@@ -115,3 +115,86 @@ body {
     cursor: not-allowed;
   }
 }
+
+/* Smooth interactions across the site. Uses the individual `translate`/`scale` properties so it never clashes with Tailwind transforms. */
+@layer base {
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  summary {
+    transition-property: color, background-color, border-color, box-shadow, opacity, translate, scale;
+    transition-duration: 200ms;
+    transition-timing-function: var(--ease-state-change);
+  }
+
+  button:not(:disabled):active,
+  a.arrow-link:active {
+    scale: 0.98;
+  }
+
+  /* Each page fades in when the route changes. */
+  #root > * {
+    animation: page-in 350ms var(--ease-image-glide) both;
+  }
+}
+
+@keyframes page-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Links with an arrow: text and arrow grow slightly, arrow slides the way it points. */
+.arrow-link {
+  transition-property: color, background-color, border-color, opacity, scale;
+  transition-duration: 250ms;
+  transition-timing-function: var(--ease-image-glide);
+}
+
+.arrow-link:hover {
+  scale: 1.05;
+}
+
+.arrow-fwd,
+.arrow-bwd {
+  display: inline-block;
+  transition: translate 250ms var(--ease-image-glide);
+}
+
+:is(a, button):hover > .arrow-fwd,
+:is(a, button):hover .arrow-link .arrow-fwd,
+.arrow-link:hover > .arrow-fwd {
+  translate: 4px 0;
+}
+
+:is(a, button):hover > .arrow-bwd,
+.arrow-link:hover > .arrow-bwd {
+  translate: -4px 0;
+}
+
+/* Cards rise gently on hover. */
+.lift {
+  transition-property: translate, box-shadow, background-color, border-color;
+  transition-duration: 300ms;
+  transition-timing-function: var(--ease-image-glide);
+}
+
+.lift:hover {
+  translate: 0 -4px;
+  box-shadow: 0 12px 28px -12px rgb(28 28 25 / 0.18);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .arrow-link:hover,
+  .lift:hover { scale: none; translate: none; }
+}

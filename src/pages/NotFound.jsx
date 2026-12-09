@@ -78,9 +78,9 @@ function NotFound() {
                   <span className={`font-label text-label-sm uppercase tracking-widest ${collection.text}`}>{collection.palette}</span>
                   <h2 className={`font-headline text-headline-md ${collection.text}`}>{collection.title}</h2>
                 </div>
-                <span className={`inline-flex items-center gap-2 font-label text-label-lg uppercase tracking-widest ${collection.text}`}>
+                <span className={`arrow-link inline-flex items-center gap-2 font-label text-label-lg uppercase tracking-widest ${collection.text}`}>
                   <span>Explore Edit</span>
-                  <span className="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+                  <span className="material-symbols-outlined text-body-md arrow-fwd" aria-hidden="true">arrow_forward</span>
                 </span>
               </Link>
             ))}

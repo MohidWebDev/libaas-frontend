@@ -11,7 +11,7 @@ function Arrivals({ arrivals }) {
 
       <div className="grid grid-cols-1 items-stretch gap-8 sm:grid-cols-2 lg:grid-cols-4">
         {arrivals.map((product) => (
-          <Link key={product.name} to="/collections" className={`group flex h-full flex-col overflow-hidden rounded-sm border border-light-outline-variant bg-ivory transition-colors duration-state-change ${product.hoverBackground}`}>
+          <Link key={product.name} to="/collections" className={`lift group flex h-full flex-col overflow-hidden rounded-sm border border-light-outline-variant bg-ivory transition-colors duration-state-change ${product.hoverBackground}`}>
             <div className="aspect-[3/4] overflow-hidden bg-sand-beige">
               <img src={product.image} alt={product.alt} className="h-full w-full object-cover transition-transform duration-image-glide ease-image-glide group-hover:scale-105" />
             </div>
