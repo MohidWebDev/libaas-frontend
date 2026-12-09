@@ -5,9 +5,6 @@ function AdminSidebar() {
   return (
     <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-light-outline-variant bg-light-surface-container-low lg:flex">
       <div className="flex h-20 shrink-0 items-center gap-2.5 border-b border-light-outline-variant px-6">
-        <svg className="h-4 w-4 shrink-0 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
-          <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" />
-        </svg>
         <Link to="/" className="font-headline text-headline-md uppercase tracking-widest">Libaas</Link>
       </div>
 
