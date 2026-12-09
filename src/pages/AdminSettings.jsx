@@ -106,7 +106,7 @@ function AdminSettings() {
   }
 
   return (
-    <AdminLayout active="settings" eyebrow="Store Settings" subtitle="Configure how the store runs">
+    <AdminLayout eyebrow="Store Settings" subtitle="Configure how the store runs">
       <PageHeading eyebrow="Store Settings" title="Settings" description="Store details and the rules the store applies to inventory and orders." />
 
       {loading && <p role="status" className="font-body text-body-md text-light-on-surface-variant">Loading settings...</p>}

@@ -3,8 +3,10 @@ import { Link, NavLink } from 'react-router-dom';
 const navigation = [
   { label: 'Overview', to: '/admin', icon: 'dashboard', end: true },
   { label: 'Silhouettes', to: '/admin/products', icon: 'checkroom' },
+  { label: 'Inventory', to: '/admin/inventory', icon: 'inventory_2' },
   { label: 'Orders', to: '/admin/orders', icon: 'receipt_long', end: true },
   { label: 'Users', to: '/admin/users', icon: 'group', end: true },
+  { label: 'Settings', to: '/admin/settings', icon: 'settings' },
 ];
 
 function AdminSidebar() {

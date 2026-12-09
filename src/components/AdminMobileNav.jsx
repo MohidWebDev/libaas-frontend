@@ -4,8 +4,10 @@ import { Link, useLocation } from 'react-router-dom';
 const navigation = [
   { label: 'Overview', to: '/admin', icon: 'dashboard' },
   { label: 'Silhouettes', to: '/admin/products', icon: 'checkroom' },
+  { label: 'Inventory', to: '/admin/inventory', icon: 'inventory_2' },
   { label: 'Orders', to: '/admin/orders', icon: 'receipt_long' },
   { label: 'Users', to: '/admin/users', icon: 'group' },
+  { label: 'Settings', to: '/admin/settings', icon: 'settings' },
 ];
 
 function isCurrentPage(to, pathname) {

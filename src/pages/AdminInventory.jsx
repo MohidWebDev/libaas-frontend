@@ -150,7 +150,7 @@ function AdminInventory() {
   ];
 
   return (
-    <AdminLayout active="inventory" eyebrow="Atelier Inventory" subtitle="Track and adjust stock levels">
+    <AdminLayout eyebrow="Atelier Inventory" subtitle="Track and adjust stock levels">
       <PageHeading eyebrow="Atelier Inventory" title="Inventory" description={`Items at or below ${threshold} units are flagged as low stock. Change this in Settings.`} />
 
       {notice && <p role="status" className="rounded-sm border border-light-outline-variant bg-sage-green px-4 py-3 font-body text-body-md text-light-primary">{notice}</p>}

@@ -81,6 +81,20 @@ function AdminAccountMenu({ admin, onSignOut }) {
         </div>
         <div className="p-2">
           <Link
+            to="/admin/profile"
+            onClick={closeMenu}
+            className="flex items-center gap-3 rounded-sm px-3 py-3 text-light-on-surface transition-colors hover:bg-sage-green"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm bg-light-surface-container-low text-light-primary">
+              <span className="material-symbols-outlined text-body-lg" aria-hidden="true">account_circle</span>
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-label text-label-sm font-semibold uppercase tracking-widest">My Profile</span>
+              <span className="mt-1 block font-body text-body-sm text-light-on-surface-variant">Edit your details and password</span>
+            </span>
+            <span className="material-symbols-outlined text-body-md text-light-on-surface-variant" aria-hidden="true">arrow_forward</span>
+          </Link>
+          <Link
             to="/collections"
             onClick={closeMenu}
             className="flex items-center gap-3 rounded-sm px-3 py-3 text-light-on-surface transition-colors hover:bg-sage-green"

@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { clearAuth, getStoredUser } from '../services/auth';
 import api from '../services/api';
-import { AdminMobileNav, AdminSidebar } from '../components/AdminNav';
+import AdminAccountMenu from '../components/AdminAccountMenu';
+import AdminMobileNav from '../components/AdminMobileNav';
+import AdminSidebar from '../components/AdminSidebar';
 
 const filters = [
   { value: 'all', label: 'All Pieces' },
@@ -118,7 +120,7 @@ function AdminProducts() {
 
   return (
     <div className="flex min-h-screen bg-light-surface text-light-on-surface antialiased">
-      <AdminSidebar active="products" />
+      <AdminSidebar />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex h-20 items-center justify-between gap-4 border-b border-light-outline-variant bg-light-surface px-5 sm:px-8 lg:px-10">
@@ -130,15 +132,11 @@ function AdminProducts() {
             </div>
           </div>
           <div className="flex items-center gap-3 sm:gap-5">
-            <div className="hidden flex-col items-end sm:flex">
-              <Link to="/admin/profile" className="font-body text-body-md font-medium text-light-on-surface hover:text-light-primary">{admin?.name || 'Atelier Admin'}</Link>
-              <span className="font-body text-body-sm text-light-on-surface-variant">Administrator</span>
-            </div>
-            <button type="button" onClick={signOut} className="border-b border-accent pb-0.5 font-label text-label-sm uppercase tracking-widest text-light-primary">Sign Out</button>
+            <AdminAccountMenu admin={admin} onSignOut={signOut} />
           </div>
         </header>
 
-        <AdminMobileNav active="products" />
+        <AdminMobileNav />
 
         <main className="flex flex-1 flex-col gap-8 px-5 py-8 sm:px-8 lg:gap-10 lg:px-10 lg:py-10">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">

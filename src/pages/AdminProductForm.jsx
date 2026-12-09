@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import api from '../services/api';
-import { AdminMobileNav, AdminSidebar } from '../components/AdminNav';
+import AdminAccountMenu from '../components/AdminAccountMenu';
+import AdminMobileNav from '../components/AdminMobileNav';
+import AdminSidebar from '../components/AdminSidebar';
 import { clearAuth, getStoredUser } from '../services/auth';
 
 const sizes = ['XS', 'S', 'M', 'L', 'Custom'];
@@ -128,6 +130,11 @@ function AdminProductForm() {
       active = false;
     };
   }, [navigate, productId]);
+
+  function signOut() {
+    clearAuth();
+    navigate('/login');
+  }
 
   function updateField(event) {
     const { name, value } = event.target;
@@ -257,17 +264,17 @@ function AdminProductForm() {
 
   return (
     <div className="flex min-h-screen bg-light-surface text-light-on-surface antialiased">
-      <AdminSidebar active="products" />
+      <AdminSidebar />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex h-20 items-center justify-between gap-4 border-b border-light-outline-variant bg-light-surface px-5 sm:px-8 lg:px-10">
           <Link to="/admin/products" className="inline-flex items-center gap-2 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant hover:text-light-primary"><span className="material-symbols-outlined text-body-lg" aria-hidden="true">arrow_back</span><span className="hidden sm:inline">Back to Silhouettes</span></Link>
           <div className="flex items-center gap-4">
-            <div className="hidden flex-col items-end sm:flex"><Link to="/admin/profile" className="font-body text-body-md font-medium hover:text-light-primary">{admin?.name || 'Atelier Admin'}</Link><span className="font-body text-body-sm text-light-on-surface-variant">Administrator</span></div>
+            <AdminAccountMenu admin={admin} onSignOut={signOut} />
             <Link to={productId ? `/collections/${productId}` : '/collections'} target="_blank" rel="noreferrer" className="rounded-sm border border-light-primary px-4 py-2.5 font-label text-label-sm uppercase tracking-widest text-light-primary hover:bg-sage-green">Preview Live</Link>
           </div>
         </header>
-        <AdminMobileNav active="products" />
+        <AdminMobileNav />
 
         <main className="flex flex-1 flex-col gap-8 px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">

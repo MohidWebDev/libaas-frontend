@@ -136,7 +136,7 @@ function AdminProfile() {
   }
 
   return (
-    <AdminLayout active="profile" eyebrow="Account" subtitle="Your administrator profile">
+    <AdminLayout eyebrow="Account" subtitle="Your administrator profile">
       <PageHeading eyebrow="Account" title="My Profile" description="Update your personal details and keep your account secure." />
 
       {loading && <p role="status" className="font-body text-body-md text-light-on-surface-variant">Loading your profile...</p>}
