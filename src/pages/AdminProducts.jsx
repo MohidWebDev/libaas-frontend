@@ -265,7 +265,7 @@ function AdminProducts() {
               <span>Silhouette</span>
               <span>Price</span>
               <span>Stock</span>
-              <span className="text-right">Actions</span>
+              <span>Actions</span>
             </div>
             <ul className="divide-y divide-light-outline-variant font-body text-body-md">
               {visibleProducts.map((product) => {
@@ -310,9 +310,9 @@ function AdminProducts() {
                       </div>
                       <span className={`font-label text-label-sm uppercase tracking-wide ${stateColor}`}>{stateLabel}</span>
                     </div>
-                    <div className="flex items-center gap-4 font-label text-label-sm uppercase tracking-widest md:justify-end">
+                    <div className="flex items-baseline gap-5 font-label text-label-sm uppercase tracking-widest">
                       <Link to={`/admin/products/${product.id}/edit`} className="border-b border-accent pb-0.5 text-light-primary hover:opacity-80">Edit</Link>
-                      <button type="button" disabled={busyProductId === product.id} onClick={() => toggleArchive(product)} className="text-light-on-surface-variant hover:text-light-primary disabled:opacity-50">
+                      <button type="button" disabled={busyProductId === product.id} onClick={() => toggleArchive(product)} className="border-b border-transparent pb-0.5 uppercase tracking-widest text-light-on-surface-variant transition-colors hover:border-light-outline-variant hover:text-light-primary disabled:opacity-50">
                         {busyProductId === product.id ? 'Saving' : product.active ? 'Archive' : 'Restore'}
                       </button>
                     </div>
