@@ -244,7 +244,7 @@ function AdminDashboard() {
                     <section className="flex flex-col gap-4 rounded-sm border border-light-outline-variant bg-ivory p-6">
                       <div className="flex items-center justify-between border-b border-light-outline-variant pb-3">
                         <h2 className="font-headline text-headline-md text-light-on-surface">Low Stock</h2>
-                        <Link to="/admin/inventory" className="border-b border-accent pb-0.5 font-label text-label-sm uppercase tracking-widest text-light-primary">Inventory</Link>
+                        <Link to="/admin/products?stock=low" className="border-b border-accent pb-0.5 font-label text-label-sm uppercase tracking-widest text-light-primary">View all</Link>
                       </div>
                       {dashboard.lowStock?.items.length ? (
                         <ul className="flex flex-col divide-y divide-light-outline-variant">

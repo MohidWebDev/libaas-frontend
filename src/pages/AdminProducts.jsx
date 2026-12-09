@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { clearAuth, getStoredUser } from '../services/auth';
 import api from '../services/api';
 import AdminAccountMenu from '../components/AdminAccountMenu';
@@ -18,15 +18,30 @@ function formatPrice(price) {
   return `PKR ${Number(price || 0).toLocaleString('en-PK')}`;
 }
 
-function getStockLabel(stock, threshold = 5) {
-  if (stock === null) return 'Not tracked';
-  if (stock === 0) return 'Out of stock';
-  if (stock <= threshold) return `${stock} · Low stock`;
-  return `${stock} · In stock`;
+const stockFilters = [
+  { value: 'all', label: 'All stock levels' },
+  { value: 'low', label: 'Low stock' },
+  { value: 'out', label: 'Out of stock' },
+  { value: 'untracked', label: 'Not tracked' },
+];
+
+function getStockState(stock, threshold) {
+  if (stock === null) return 'untracked';
+  if (stock === 0) return 'out';
+  if (stock <= threshold) return 'low';
+  return 'ok';
 }
+
+const stockStateStyles = {
+  untracked: ['Not tracked', 'text-light-on-surface-variant'],
+  out: ['Out of stock', 'text-light-error'],
+  low: ['Low stock', 'text-light-error'],
+  ok: ['In stock', 'text-light-on-surface-variant'],
+};
 
 function AdminProducts() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const admin = getStoredUser();
   const [products, setProducts] = useState([]);
   const [summary, setSummary] = useState({ active: 0, lowStock: 0, untracked: 0, capsules: 0, lowStockThreshold: 5 });
@@ -36,6 +51,10 @@ function AdminProducts() {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('active');
+  const initialStock = searchParams.get('stock');
+  const [stockFilter, setStockFilter] = useState(stockFilters.some((item) => item.value === initialStock) ? initialStock : 'all');
+  const [stockDrafts, setStockDrafts] = useState({});
+  const [busyStockId, setBusyStockId] = useState('');
   const [busyProductId, setBusyProductId] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -77,11 +96,16 @@ function AdminProducts() {
       if (statusFilter === 'active' && !product.active) return false;
       if (statusFilter === 'archived' && product.active) return false;
       if (filter !== 'all' && !product.categories.includes(filter)) return false;
+      if (stockFilter !== 'all') {
+        const state = getStockState(product.stock, summary.lowStockThreshold);
+        // "Low stock" includes out-of-stock items, matching the summary count.
+        if (stockFilter === 'low' ? !['low', 'out'].includes(state) : state !== stockFilter) return false;
+      }
       if (!query) return true;
       return [product.name, product.sku, product.capsule]
         .some((value) => value.toLowerCase().includes(query));
     });
-  }, [filter, products, search, statusFilter]);
+  }, [filter, products, search, statusFilter, stockFilter, summary.lowStockThreshold]);
 
   async function toggleArchive(product) {
     const action = product.active ? 'archive' : 'restore';
@@ -103,6 +127,58 @@ function AdminProducts() {
       setErrorMessage(error.response?.data?.message || `Unable to ${action} this silhouette. Please try again.`);
     } finally {
       setBusyProductId('');
+    }
+  }
+
+  function getStockDraft(product) {
+    return stockDrafts[product.id] ?? (product.stock === null ? '' : String(product.stock));
+  }
+
+  function clearStockDraft(productId) {
+    setStockDrafts((current) => {
+      const next = { ...current };
+      delete next[productId];
+      return next;
+    });
+  }
+
+  async function saveStock(product) {
+    const raw = getStockDraft(product).trim();
+    let stock = null;
+    if (raw !== '') {
+      stock = Number(raw);
+      if (!Number.isSafeInteger(stock) || stock < 0) {
+        setNotice('');
+        setErrorMessage('Stock must be a whole number of 0 or more, or blank to stop tracking.');
+        return;
+      }
+    }
+    if (stock === product.stock) {
+      clearStockDraft(product.id);
+      return;
+    }
+
+    setBusyStockId(product.id);
+    setErrorMessage('');
+    setNotice('');
+    try {
+      await api.patch(`/admin/products/${encodeURIComponent(product.id)}/stock`, { stock });
+      clearStockDraft(product.id);
+      setNotice(`${product.name} stock updated.`);
+      setReloadKey((key) => key + 1);
+    } catch (error) {
+      if (error.response?.status === 401) {
+        clearAuth();
+        navigate('/login', { replace: true, state: { from: { pathname: '/admin/products' } } });
+        return;
+      }
+      if (error.response?.status === 403) {
+        navigate('/', { replace: true });
+        return;
+      }
+      setErrorMessage(error.response?.data?.message || 'Unable to update stock. Please try again.');
+    } finally {
+      setBusyStockId('');
     }
   }
 
@@ -146,7 +222,7 @@ function AdminProducts() {
                 <span className="font-label text-label-sm uppercase tracking-widest text-light-primary">Atelier Catalog</span>
               </div>
               <h1 className="font-headline text-headline-lg-mobile text-light-on-surface lg:text-headline-lg">Manage Silhouettes</h1>
-              <p className="font-body text-body-md text-light-on-surface-variant">Edit product details, availability, and tracked inventory.</p>
+              <p className="font-body text-body-md text-light-on-surface-variant">Edit product details and availability, and update stock levels inline. Items at or below {summary.lowStockThreshold} units are flagged as low stock.</p>
             </div>
             <Link to="/admin/products/new" className="inline-flex items-center justify-center gap-2 self-start rounded-sm bg-light-primary px-5 py-3 font-label text-label-sm uppercase tracking-widest text-light-on-primary transition-colors hover:bg-light-primary-container sm:self-auto">
               <span className="material-symbols-outlined text-body-md" aria-hidden="true">add</span>
@@ -183,6 +259,10 @@ function AdminProducts() {
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                 <label htmlFor="catalog-search" className="sr-only">Search silhouettes or SKU</label>
                 <input id="catalog-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search silhouette or SKU..." className="w-full rounded-sm border border-light-outline-variant bg-light-surface px-4 py-2 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-0 sm:w-64" />
+                <label htmlFor="stock-filter" className="sr-only">Filter by stock level</label>
+                <select id="stock-filter" value={stockFilter} onChange={(event) => setStockFilter(event.target.value)} className="rounded-sm border border-light-outline-variant bg-light-surface px-3 py-2 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-0">
+                  {stockFilters.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+                </select>
                 <label htmlFor="availability-filter" className="sr-only">Filter by availability</label>
                 <select id="availability-filter" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="rounded-sm border border-light-outline-variant bg-light-surface px-3 py-2 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-0">
                   <option value="active">Active</option>
@@ -196,7 +276,7 @@ function AdminProducts() {
 
           <section id="catalog-table" className="overflow-hidden rounded-sm border border-light-outline-variant bg-ivory">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-225 border-collapse text-left">
+              <table className="w-full min-w-240 border-collapse text-left">
                 <thead>
                   <tr className="border-b border-light-outline-variant bg-light-surface-container-low font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">
                     <th className="px-5 py-3.5 font-medium sm:px-6">Silhouette</th>
@@ -223,7 +303,38 @@ function AdminProducts() {
                       <td className="whitespace-nowrap px-5 py-4 font-mono text-mono-sm text-light-on-surface sm:px-6">{product.sku}</td>
                       <td className="whitespace-nowrap px-5 py-4 text-light-on-surface-variant sm:px-6">{product.capsule}</td>
                       <td className="whitespace-nowrap px-5 py-4 tabular-nums text-light-primary sm:px-6">{formatPrice(product.price)}</td>
-                      <td className={`whitespace-nowrap px-5 py-4 sm:px-6 ${product.stock !== null && product.stock <= summary.lowStockThreshold ? 'text-light-error' : 'text-light-on-surface-variant'}`}>{getStockLabel(product.stock, summary.lowStockThreshold)}</td>
+                      <td className="px-5 py-4 sm:px-6">
+                        {(() => {
+                          const draft = getStockDraft(product);
+                          const dirty = draft !== (product.stock === null ? '' : String(product.stock));
+                          const [stateLabel, stateColor] = stockStateStyles[getStockState(product.stock, summary.lowStockThreshold)];
+                          return (
+                            <div className="flex flex-col gap-1">
+                              <div className="flex items-center gap-3">
+                                <label className="sr-only" htmlFor={`stock-${product.id}`}>Stock for {product.name}</label>
+                                <input
+                                  id={`stock-${product.id}`}
+                                  type="number"
+                                  min="0"
+                                  step="1"
+                                  inputMode="numeric"
+                                  placeholder="—"
+                                  value={draft}
+                                  onChange={(event) => setStockDrafts((current) => ({ ...current, [product.id]: event.target.value }))}
+                                  onKeyDown={(event) => { if (event.key === 'Enter') saveStock(product); }}
+                                  className="w-20 rounded-sm border border-light-outline-variant bg-light-surface px-3 py-1.5 font-body text-body-md tabular-nums text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-0"
+                                />
+                                {dirty && (
+                                  <button type="button" disabled={busyStockId === product.id} onClick={() => saveStock(product)} className="border-b border-accent pb-0.5 font-label text-label-sm uppercase tracking-widest text-light-primary hover:opacity-80 disabled:opacity-50">
+                                    {busyStockId === product.id ? 'Saving' : 'Save'}
+                                  </button>
+                                )}
+                              </div>
+                              <span className={`font-label text-label-sm uppercase tracking-wide ${stateColor}`}>{stateLabel}</span>
+                            </div>
+                          );
+                        })()}
+                      </td>
                       <td className="px-5 py-4 sm:px-6">
                         <span className={`inline-flex whitespace-nowrap rounded-sm px-2.5 py-1 font-label text-label-sm uppercase tracking-wide ${product.active ? 'bg-sage-green text-light-primary' : 'bg-light-surface-container text-light-on-surface-variant'}`}>
                           {product.active ? 'Active' : 'Archived'}
