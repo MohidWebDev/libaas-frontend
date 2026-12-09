@@ -20,11 +20,8 @@ function AdminSettings() {
     api.get('/admin/settings')
       .then(({ data }) => {
         if (!active) return;
-        const { storeName, supportEmail, supportPhone, lowStockThreshold, codLimit } = data.settings;
+        const { lowStockThreshold, codLimit } = data.settings;
         setForm({
-          storeName,
-          supportEmail,
-          supportPhone,
           lowStockThreshold: String(lowStockThreshold),
           codLimit: String(codLimit),
         });
@@ -75,16 +72,10 @@ function AdminSettings() {
     setSaving(true);
     try {
       const { data } = await api.patch('/admin/settings', {
-        storeName: form.storeName,
-        supportEmail: form.supportEmail,
-        supportPhone: form.supportPhone,
         lowStockThreshold,
         codLimit,
       });
       setForm({
-        storeName: data.settings.storeName,
-        supportEmail: data.settings.supportEmail,
-        supportPhone: data.settings.supportPhone,
         lowStockThreshold: String(data.settings.lowStockThreshold),
         codLimit: String(data.settings.codLimit),
       });
@@ -107,35 +98,13 @@ function AdminSettings() {
 
   return (
     <AdminLayout eyebrow="Store Settings" subtitle="Configure how the store runs">
-      <PageHeading eyebrow="Store Settings" title="Settings" description="Store details and the rules the store applies to inventory and orders." />
+      <PageHeading eyebrow="Store Settings" title="Settings" description="Rules the store applies to stock levels and payments." />
 
       {loading && <p role="status" className="font-body text-body-md text-light-on-surface-variant">Loading settings...</p>}
       {!loading && !form && <p role="alert" className="font-body text-body-md text-light-error">{errorMessage || 'Settings unavailable.'}</p>}
 
       {form && (
         <form onSubmit={handleSubmit} className="flex max-w-3xl flex-col gap-8">
-          <section className="rounded-sm border border-light-outline-variant bg-ivory p-6 sm:p-8">
-            <div className="mb-6 border-b border-light-outline-variant pb-4">
-              <h2 className="font-headline text-headline-md text-light-on-surface">Store Details</h2>
-            </div>
-            <div className="flex flex-col gap-5">
-              <div className="flex flex-col gap-2">
-                <label htmlFor="setting-store-name" className={labelClass}>Store Name</label>
-                <input id="setting-store-name" name="storeName" type="text" required maxLength={80} value={form.storeName} onChange={updateField} className={inputClass} />
-              </div>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="flex flex-col gap-2">
-                  <label htmlFor="setting-support-email" className={labelClass}>Support Email</label>
-                  <input id="setting-support-email" name="supportEmail" type="email" maxLength={254} value={form.supportEmail} onChange={updateField} placeholder="care@example.com" className={inputClass} />
-                </div>
-                <div className="flex flex-col gap-2">
-                  <label htmlFor="setting-support-phone" className={labelClass}>Support Phone</label>
-                  <input id="setting-support-phone" name="supportPhone" type="tel" maxLength={30} value={form.supportPhone} onChange={updateField} placeholder="+92 ..." className={inputClass} />
-                </div>
-              </div>
-            </div>
-          </section>
-
           <section className="rounded-sm border border-light-outline-variant bg-ivory p-6 sm:p-8">
             <div className="mb-6 border-b border-light-outline-variant pb-4">
               <h2 className="font-headline text-headline-md text-light-on-surface">Inventory &amp; Orders</h2>

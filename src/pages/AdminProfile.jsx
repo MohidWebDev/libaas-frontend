@@ -8,11 +8,6 @@ const inputClass = 'w-full rounded-sm border border-light-outline-variant bg-lig
 const labelClass = 'font-label text-label-sm uppercase tracking-widest text-light-on-surface';
 const buttonClass = 'inline-flex items-center justify-center rounded-sm bg-light-primary px-8 py-3.5 font-label text-label-lg uppercase tracking-widest text-light-on-primary transition-colors hover:bg-light-primary-container disabled:cursor-not-allowed disabled:opacity-60';
 
-function formatDate(value) {
-  if (!value) return '—';
-  return new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-}
-
 function AdminProfile() {
   const navigate = useNavigate();
   const [profile, setProfile] = useState(null);
@@ -145,22 +140,7 @@ function AdminProfile() {
       )}
 
       {profile && (
-        <div className="grid grid-cols-1 gap-8 xl:grid-cols-12">
-          <aside className="flex flex-col gap-4 rounded-sm bg-sage-green p-6 xl:col-span-4 xl:self-start">
-            <div aria-hidden="true" className="flex h-16 w-16 items-center justify-center rounded-full bg-light-surface font-headline text-headline-md text-light-primary">
-              {profile.firstName?.[0]?.toUpperCase() || 'A'}
-            </div>
-            <div>
-              <h2 className="font-headline text-headline-md text-light-on-surface">{profile.name}</h2>
-              <p className="break-all font-body text-body-md text-light-on-surface-variant">{profile.email}</p>
-            </div>
-            <dl className="flex flex-col gap-3 border-t border-light-outline-variant pt-4">
-              <div><dt className="font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">Role</dt><dd className="font-body text-body-md capitalize">{profile.role}</dd></div>
-              <div><dt className="font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">Member since</dt><dd className="font-body text-body-md">{formatDate(profile.createdAt)}</dd></div>
-            </dl>
-          </aside>
-
-          <div className="flex flex-col gap-8 xl:col-span-8">
+        <div className="flex max-w-3xl flex-col gap-8">
             <section className="rounded-sm border border-light-outline-variant bg-ivory p-6 sm:p-8">
               <div className="mb-6 border-b border-light-outline-variant pb-4">
                 <h2 className="font-headline text-headline-md text-light-on-surface">Personal Details</h2>
@@ -217,7 +197,6 @@ function AdminProfile() {
                 <div><button type="submit" disabled={passwordSaving} className={buttonClass}>{passwordSaving ? 'Updating...' : 'Update Password'}</button></div>
               </form>
             </section>
-          </div>
         </div>
       )}
     </AdminLayout>
