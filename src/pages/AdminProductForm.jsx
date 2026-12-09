@@ -7,6 +7,7 @@ import AdminSidebar from '../components/AdminSidebar';
 import { clearAuth, getStoredUser } from '../services/auth';
 
 const sizes = ['XS', 'S', 'M', 'L', 'Custom'];
+const MAX_IMAGES = 5;
 
 const emptyForm = {
   name: '',
@@ -18,20 +19,11 @@ const emptyForm = {
   material: '',
   colorway: '',
   description: '',
-  alt: '',
   stock: '',
 };
 
 const inputClass = 'w-full rounded-sm border border-light-outline-variant bg-light-surface px-4 py-3 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-0';
 const labelClass = 'font-label text-label-sm uppercase tracking-widest text-light-on-surface';
-
-function getStockStatus(stock) {
-  if (stock === '') return 'Made to Order';
-  const quantity = Number(stock);
-  if (quantity === 0) return 'Out of Stock';
-  if (quantity <= 5) return 'Low Stock';
-  return 'In Stock';
-}
 
 function getImageUrl(imagePath) {
   return new URL(imagePath, api.defaults.baseURL).toString();
@@ -48,6 +40,7 @@ function AdminProductForm() {
   const [loadedProductId, setLoadedProductId] = useState('');
   const [saving, setSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [imageNotice, setImageNotice] = useState('');
   const [loadFailure, setLoadFailure] = useState(null);
   const loadError = loadFailure && loadFailure.productId === productId ? loadFailure.message : '';
   const loading = Boolean(productId) && loadedProductId !== productId && !loadError;
@@ -100,7 +93,6 @@ function AdminProductForm() {
           material: product.material || '',
           colorway: product.colorway || '',
           description: product.description || '',
-          alt: product.alt || '',
           stock: product.stock === null || product.stock === undefined ? '' : String(product.stock),
         });
         setSelectedSizes(product.sizes?.length ? product.sizes : sizes);
@@ -151,10 +143,7 @@ function AdminProductForm() {
     const files = Array.from(event.target.files || []);
     event.target.value = '';
     if (!files.length) return;
-    if (gallery.length + files.length > 5) {
-      setErrorMessage('A silhouette can have up to five images.');
-      return;
-    }
+    setImageNotice('');
 
     const invalidFile = files.find((file) => (
       !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)
@@ -165,12 +154,17 @@ function AdminProductForm() {
       return;
     }
 
-    const newImages = files.map((file) => {
+    const room = MAX_IMAGES - gallery.length;
+    const accepted = files.slice(0, room);
+    const newImages = accepted.map((file) => {
       const previewUrl = URL.createObjectURL(file);
       objectUrls.current.add(previewUrl);
       return { file, previewUrl };
     });
     setErrorMessage('');
+    if (accepted.length < files.length) {
+      setImageNotice(`Only the first ${accepted.length} ${accepted.length === 1 ? 'photo was' : 'photos were'} added — the limit is ${MAX_IMAGES}.`);
+    }
     setGallery((current) => [...current, ...newImages]);
   }
 
@@ -180,6 +174,7 @@ function AdminProductForm() {
       URL.revokeObjectURL(image.previewUrl);
       objectUrls.current.delete(image.previewUrl);
     }
+    setImageNotice('');
     setGallery((current) => current.filter((_, itemIndex) => itemIndex !== index));
   }
 
@@ -246,7 +241,7 @@ function AdminProductForm() {
     }
   }
 
-  const status = getStockStatus(form.stock);
+  const imageLimitReached = gallery.length >= MAX_IMAGES;
   const previewImage = gallery[0]?.previewUrl || gallery[0]?.url;
 
   if (loading || loadError) {
@@ -271,7 +266,7 @@ function AdminProductForm() {
           <Link to="/admin/products" className="inline-flex items-center gap-2 font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant hover:text-light-primary"><span className="material-symbols-outlined text-body-lg" aria-hidden="true">arrow_back</span><span className="hidden sm:inline">Back to Silhouettes</span></Link>
           <div className="flex items-center gap-4">
             <AdminAccountMenu admin={admin} onSignOut={signOut} />
-            <Link to={productId ? `/collections/${productId}` : '/collections'} target="_blank" rel="noreferrer" className="rounded-sm border border-light-primary px-4 py-2.5 font-label text-label-sm uppercase tracking-widest text-light-primary hover:bg-sage-green">Preview Live</Link>
+            {productId && <Link to={`/collections/${productId}`} target="_blank" rel="noreferrer" className="rounded-sm border border-light-primary px-4 py-2.5 font-label text-label-sm uppercase tracking-widest text-light-primary hover:bg-sage-green">Preview Live</Link>}
           </div>
         </header>
         <AdminMobileNav />
@@ -306,7 +301,6 @@ function AdminProductForm() {
                   </div>
                   <label className="flex flex-col gap-2"><span className={labelClass}>Fabric &amp; Colorway Note</span><input required maxLength="80" name="colorway" value={form.colorway} onChange={updateField} placeholder="Powder Blue" className={inputClass} /></label>
                   <label className="flex flex-col gap-2"><span className={labelClass}>Editorial Description</span><textarea required maxLength="1200" rows="4" name="description" value={form.description} onChange={updateField} className={inputClass} /></label>
-                  <label className="flex flex-col gap-2"><span className={labelClass}>Image Description</span><input maxLength="180" name="alt" value={form.alt} onChange={updateField} placeholder="Briefly describe the product image" className={inputClass} /></label>
                 </div>
               </section>
 
@@ -326,26 +320,35 @@ function AdminProductForm() {
                     })}
                   </div>
                 </fieldset>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <label className="flex flex-col gap-2"><span className={labelClass}>Atelier Stock Quantity</span><input type="number" min="0" step="1" name="stock" value={form.stock} onChange={updateField} placeholder="Blank = made to order" className={`${inputClass} font-mono tabular-nums`} /></label>
-                  <div className="flex flex-col gap-2"><span className={labelClass}>Availability Status</span><p className={`${inputClass} min-h-12 bg-light-surface-container-low`}>{status}</p></div>
-                </div>
+                <label className="flex max-w-sm flex-col gap-2"><span className={labelClass}>Stock Quantity</span><input type="number" min="0" step="1" name="stock" value={form.stock} onChange={updateField} placeholder="Leave blank if made to order" className={`${inputClass} font-mono tabular-nums`} /></label>
               </section>
 
               <section className="flex flex-col gap-6 rounded-sm border border-light-outline-variant bg-ivory p-6 sm:p-8">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-light-outline-variant pb-4"><h2 className="font-headline text-headline-md">Imagery</h2><span className="font-body text-body-md text-light-on-surface-variant">Up to 5 images · JPEG, PNG or WebP · 4 MB max each</span></div>
-                <label className="flex cursor-pointer flex-col items-center gap-2 rounded-sm border border-dashed border-accent bg-sand-beige p-8 text-center transition-colors hover:bg-blush-pink">
-                  <span className="material-symbols-outlined text-headline-md text-light-primary" aria-hidden="true">add_photo_alternate</span>
-                  <span className="font-body text-body-lg">Select editorial photographs</span>
-                  <span className="font-body text-body-md text-light-on-surface-variant">The first image is the storefront cover</span>
-                  <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={addImages} className="sr-only" />
-                </label>
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-light-outline-variant pb-4">
+                  <h2 className="font-headline text-headline-md">Imagery</h2>
+                  <span className="font-body text-body-md tabular-nums text-light-on-surface-variant">{gallery.length} / {MAX_IMAGES} images</span>
+                </div>
+                {imageLimitReached ? (
+                  <div className="flex flex-col items-center gap-1 rounded-sm border border-dashed border-light-outline-variant bg-light-surface-container-low p-8 text-center opacity-80" aria-disabled="true">
+                    <span className="material-symbols-outlined text-headline-md text-light-outline" aria-hidden="true">image_not_supported</span>
+                    <span className="font-body text-body-lg text-light-on-surface-variant">Maximum of {MAX_IMAGES} images reached</span>
+                    <span className="font-body text-body-md text-light-on-surface-variant">Remove an image to upload another.</span>
+                  </div>
+                ) : (
+                  <label className="flex cursor-pointer flex-col items-center gap-2 rounded-sm border border-dashed border-accent bg-sand-beige p-8 text-center transition-colors hover:bg-blush-pink">
+                    <span className="material-symbols-outlined text-headline-md text-light-primary" aria-hidden="true">add_photo_alternate</span>
+                    <span className="font-body text-body-lg">Select editorial photographs</span>
+                    <span className="font-body text-body-md text-light-on-surface-variant">JPEG, PNG or WebP · 4 MB max each · the first image is the cover</span>
+                    <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={addImages} className="sr-only" />
+                  </label>
+                )}
+                {imageNotice && <p role="status" className="font-body text-body-md text-light-on-surface-variant">{imageNotice}</p>}
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                   {gallery.map((image, index) => {
                     const source = image.previewUrl || image.url;
                     return (
                       <article key={`${image.previewUrl || image.url}-${index}`} className="flex flex-col gap-2">
-                        <div className="aspect-3/4 overflow-hidden rounded-sm border border-light-outline-variant bg-powder-blue">{source && <img src={source} alt={form.alt || form.name || 'Product image'} className="h-full w-full object-cover" />}</div>
+                        <div className="aspect-3/4 overflow-hidden rounded-sm border border-light-outline-variant bg-powder-blue">{source && <img src={source} alt={form.name || 'Product image'} className="h-full w-full object-cover" />}</div>
                         <div className="flex items-center justify-between gap-2 font-body text-body-sm">
                           <span className="text-light-on-surface-variant">{index === 0 ? 'Primary image' : `Image ${index + 1}`}</span>
                           <button type="button" onClick={() => removeImage(index)} className="font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant hover:text-light-error">Remove</button>
@@ -360,9 +363,9 @@ function AdminProductForm() {
 
             <aside className="flex flex-col gap-6 xl:sticky xl:top-28 xl:col-span-4">
               <section className="flex flex-col gap-5 rounded-sm bg-soft-lavender p-6">
-                <div className="flex items-center justify-between"><span className="font-label text-label-sm uppercase tracking-widest">Storefront Preview</span><span className="material-symbols-outlined text-accent" aria-hidden="true">auto_awesome</span></div>
+                <span className="font-label text-label-sm uppercase tracking-widest">Storefront Preview</span>
                 <article className="overflow-hidden rounded-sm border border-light-outline-variant bg-ivory">
-                  <div className="aspect-3/4 overflow-hidden bg-powder-blue">{previewImage && <img src={previewImage} alt={form.alt || form.name || 'Storefront preview'} className="h-full w-full object-cover" />}</div>
+                  <div className="aspect-3/4 overflow-hidden bg-powder-blue">{previewImage && <img src={previewImage} alt={form.name || 'Storefront preview'} className="h-full w-full object-cover" />}</div>
                   <div className="flex flex-col gap-1.5 p-5"><h3 className="font-headline text-title-lg text-light-on-surface">{form.name || 'Silhouette Name'}</h3><p className="wrap-break-word font-body text-body-md text-light-on-surface-variant">{form.colorway || 'Fabric & colorway details'}</p><span className="pt-1 font-body text-body-md tabular-nums text-light-primary">PKR {Number(form.price || 0).toLocaleString('en-PK')}</span></div>
                 </article>
               </section>
