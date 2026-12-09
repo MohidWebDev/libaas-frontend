@@ -133,8 +133,8 @@ body {
     scale: 0.98;
   }
 
-  /* Each page fades in when the route changes. */
-  #root > * {
+  /* Each page's content fades in when the route changes (the header stays put so the nav underline can slide). */
+  #root main {
     animation: page-in 350ms var(--ease-image-glide) both;
   }
 }
